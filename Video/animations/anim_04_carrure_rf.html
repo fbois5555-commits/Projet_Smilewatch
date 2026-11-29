@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SmileWatch — Anim #4 : Carrure 316L Flottante & RF (Visuel pur)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1c1917; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
+  }
+  .sheet {
+    width: 1280px; height: 720px; background: #fbf7ee;
+    border: 3px solid #292524; border-radius: 6px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .paper-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(120, 113, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+  @keyframes waveUp {
+    0% { transform: translateY(0) scale(0.9); opacity: 0.95; }
+    100% { transform: translateY(-95px) scale(1.18); opacity: 0; }
+  }
+  .rf-wave { transform-origin: 640px 340px; animation: waveUp 2s ease-out infinite; }
+  .rf-wave:nth-child(2) { animation-delay: 0.6s; }
+  .rf-wave:nth-child(3) { animation-delay: 1.2s; }
+  .controls { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  button {
+    background: #fef08a; color: #1c1917; border: 2px solid #1c1917;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="paper-grid"></div>
+  <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="hatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="2" />
+      </pattern>
+    </defs>
+
+    <g filter="url(#ink)">
+      <!-- ONDES BLUETOOTH -->
+      <g>
+        <path class="rf-wave" d="M 520 270 Q 640 205 760 270" fill="none" stroke="#0284c7" stroke-width="5.5" stroke-linecap="round"/>
+        <path class="rf-wave" d="M 480 240 Q 640 160 800 240" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+        <path class="rf-wave" d="M 440 210 Q 640 115 840 210" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- GLACE SAPHIR -->
+      <rect x="290" y="305" width="700" height="34" rx="5" fill="#bae6fd" stroke="#1c1917" stroke-width="3.5"/>
+
+      <!-- CARRURE ACIER 316L FLOTTANTE -->
+      <rect x="210" y="315" width="75" height="245" fill="url(#hatch)" stroke="#1c1917" stroke-width="3.5"/>
+      <rect x="995" y="315" width="75" height="245" fill="url(#hatch)" stroke="#1c1917" stroke-width="3.5"/>
+
+      <!-- PCB 6 COUCHES + ZONE KEEP-OUT + ANTENNE -->
+      <rect x="330" y="425" width="470" height="54" rx="5" fill="#86efac" stroke="#1c1917" stroke-width="3.5"/>
+      <rect x="800" y="425" width="135" height="54" rx="5" fill="#fef08a" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 5"/>
+      <rect x="840" y="388" width="60" height="35" rx="4" fill="#ffffff" stroke="#1c1917" stroke-width="3"/>
+
+      <!-- GOUTTE DE COLLE BARRÉE (Zéro époxy argent) -->
+      <g transform="translate(100, 410)">
+        <path d="M 40 0 Q 75 45 75 68 A 35 35 0 1 1 5 68 Q 5 45 40 0 Z" fill="#cbd5e1" stroke="#1c1917" stroke-width="3"/>
+        <path d="M 0 15 L 80 95 M 80 15 L 0 95" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="controls"><button onclick="replay()">🔄 Rejouer</button></div>
+<script>
+function replay() {
+  const s = document.getElementById('sheet');
+  s.parentNode.replaceChild(s.cloneNode(true), s);
+}
+</script>
+</body>
+</html>

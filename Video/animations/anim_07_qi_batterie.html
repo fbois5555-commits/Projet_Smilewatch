@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SmileWatch — Anim #7 : Recharge Qi & Isolation Kapton</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1c1917; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
+  }
+  .sheet {
+    width: 1280px; height: 720px; background: #fbf7ee;
+    border: 3px solid #292524; border-radius: 6px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .paper-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(120, 113, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+  @keyframes fluxRise {
+    0% { transform: translateY(0); opacity: 0.9; }
+    100% { transform: translateY(-48px); opacity: 0; }
+  }
+  .mag-wave { animation: fluxRise 1.6s ease-out infinite; }
+  .mag-wave:nth-child(2) { animation-delay: 0.5s; }
+  .mag-wave:nth-child(3) { animation-delay: 1.0s; }
+  @keyframes chargeFill {
+    0% { width: 20px; }
+    100% { width: 130px; }
+  }
+  .bat-charge { animation: chargeFill 3s ease-in-out infinite alternate; }
+  .controls { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  button {
+    background: #fef08a; color: #1c1917; border: 2px solid #1c1917;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="paper-grid"></div>
+  <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="hatch-ferrite" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#1e293b" stroke-width="2.5" />
+      </pattern>
+    </defs>
+
+    <g filter="url(#ink)">
+      <!-- SOCLE CHARGEUR QI EN BAS -->
+      <rect x="340" y="575" width="600" height="75" rx="18" fill="#cbd5e1" stroke="#1c1917" stroke-width="3.5"/>
+      <rect x="470" y="585" width="340" height="22" rx="6" fill="#fed7aa" stroke="#1c1917" stroke-width="2.5"/>
+
+      <!-- ONDES MAGNÉTIQUES QI -->
+      <g>
+        <path class="mag-wave" d="M 480 560 Q 640 520 800 560" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+        <path class="mag-wave" d="M 500 540 Q 640 500 780 540" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+        <path class="mag-wave" d="M 520 520 Q 640 480 760 520" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- BOBINE RÉCEPTRICE WÜRTH (CUIVRE) -->
+      <rect x="430" y="425" width="420" height="36" rx="8" fill="#fb923c" stroke="#1c1917" stroke-width="3.2"/>
+
+      <!-- DISQUE ISOLANT KAPTON (JAUNE/AMBRE) AU-DESSUS DES SPIRES -->
+      <rect x="415" y="395" width="450" height="22" rx="4" fill="#facc15" stroke="#1c1917" stroke-width="2.8" stroke-dasharray="10 4"/>
+
+      <!-- FEUILLE DE FERRITE (BLINDAGE MAGNÉTIQUE) -->
+      <rect x="425" y="360" width="430" height="28" rx="4" fill="#64748b" stroke="#1c1917" stroke-width="3"/>
+      <rect x="425" y="360" width="430" height="28" rx="4" fill="url(#hatch-ferrite)" opacity="0.5"/>
+
+      <!-- BATTERIE BOUTON LIR3048 (4.90 mm) AU-DESSUS -->
+      <rect x="455" y="210" width="370" height="125" rx="22" fill="#e2e8f0" stroke="#1c1917" stroke-width="3.5"/>
+      <!-- Barre de charge animée à l'intérieur de la batterie -->
+      <rect x="565" y="242" width="140" height="60" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2.8"/>
+      <rect class="bat-charge" x="570" y="247" width="20" height="50" rx="5" fill="#4ade80"/>
+      <!-- Éclair cartoon à côté -->
+      <path d="M 875 235 L 845 275 L 870 275 L 855 315 L 895 268 L 868 268 Z" fill="#facc15" stroke="#1c1917" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- PCB AU SOMMET (PROTÉGÉ) -->
+      <rect x="330" y="120" width="620" height="52" rx="6" fill="#86efac" stroke="#1c1917" stroke-width="3.5"/>
+    </g>
+  </svg>
+</div>
+<div class="controls"><button onclick="replay()">🔄 Rejouer</button></div>
+<script>
+function replay() {
+  const s = document.getElementById('sheet');
+  s.parentNode.replaceChild(s.cloneNode(true), s);
+}
+</script>
+</body>
+</html>

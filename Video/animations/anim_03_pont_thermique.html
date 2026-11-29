@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SmileWatch — Anim #3 : Pont Thermique (Visuel pur)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1c1917; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
+  }
+  .sheet {
+    width: 1280px; height: 720px; background: #fbf7ee;
+    border: 3px solid #292524; border-radius: 6px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .paper-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(120, 113, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+  .draw { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: sketch 1.5s ease-out forwards; }
+  .d1 { animation-delay: 0.2s; }
+  .d2 { animation-delay: 0.7s; }
+  .d3 { animation-delay: 1.2s; }
+  .d4 { animation-delay: 1.7s; }
+  @keyframes sketch { to { stroke-dashoffset: 0; } }
+
+  @keyframes wiggleUp {
+    0%, 100% { transform: translateY(0); opacity: 0.45; }
+    50% { transform: translateY(-16px); opacity: 1; }
+  }
+  .heat-wiggle { animation: wiggleUp 1.4s ease-in-out infinite; }
+  .heat-wiggle:nth-child(2) { animation-delay: 0.25s; }
+  .heat-wiggle:nth-child(3) { animation-delay: 0.5s; }
+
+  @keyframes padSquish {
+    0%, 20% { transform: scaleY(1); }
+    50%, 80% { transform: scaleY(0.75); }
+    100% { transform: scaleY(1); }
+  }
+  .pad-squish { transform-origin: 640px 435px; animation: padSquish 4.5s ease-in-out infinite; }
+
+  @keyframes pcbDrop {
+    0%, 20% { transform: translateY(0); }
+    50%, 80% { transform: translateY(18px); }
+    100% { transform: translateY(0); }
+  }
+  .pcb-drop { animation: pcbDrop 4.5s ease-in-out infinite; }
+  .controls { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  button {
+    background: #fef08a; color: #1c1917; border: 2px solid #1c1917;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="paper-grid"></div>
+  <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="hatch-steel" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="2" />
+      </pattern>
+      <pattern id="hatch-resin" width="14" height="14" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 3"/>
+      </pattern>
+      <marker id="heatArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+      </marker>
+    </defs>
+
+    <g filter="url(#ink)">
+      <!-- PEAU DU POIGNET -->
+      <path class="draw d1" d="M 130 575 Q 400 555 640 568 Q 880 580 1150 562 L 1150 660 L 130 660 Z"
+            fill="#fed7aa" stroke="#1c1917" stroke-width="3.5" stroke-linejoin="round"/>
+
+      <!-- BASE RÉSINE SLA -->
+      <path class="draw d1" d="M 200 450 L 470 450 L 470 540 L 200 540 Z"
+            fill="url(#hatch-resin)" stroke="#1c1917" stroke-width="3.2"/>
+      <path class="draw d1" d="M 810 450 L 1080 450 L 1080 540 L 810 540 Z"
+            fill="url(#hatch-resin)" stroke="#1c1917" stroke-width="3.2"/>
+
+      <!-- DISQUE THERMIQUE ACIER 316L -->
+      <path class="draw d2" d="M 470 435 L 810 435 L 810 558 L 470 558 Z"
+            fill="#cbd5e1" stroke="#1c1917" stroke-width="3.5"/>
+      <path d="M 470 435 L 810 435 L 810 558 L 470 558 Z" fill="url(#hatch-steel)" opacity="0.45"/>
+
+      <!-- FLÈCHES DE CHALEUR -->
+      <g>
+        <path class="heat-wiggle" d="M 545 585 Q 535 545 545 480" fill="none" stroke="#ea580c" stroke-width="5.5" stroke-linecap="round" marker-end="url(#heatArrow)"/>
+        <path class="heat-wiggle" d="M 640 585 Q 650 545 640 480" fill="none" stroke="#ea580c" stroke-width="5.5" stroke-linecap="round" marker-end="url(#heatArrow)"/>
+        <path class="heat-wiggle" d="M 735 585 Q 725 545 735 480" fill="none" stroke="#ea580c" stroke-width="5.5" stroke-linecap="round" marker-end="url(#heatArrow)"/>
+      </g>
+
+      <!-- PAD ÉLASTOMÈRE -->
+      <g class="pad-squish">
+        <path class="draw d3" d="M 515 355 Q 640 350 765 355 L 765 433 Q 640 438 515 433 Z"
+              fill="#fde047" fill-opacity="0.7" stroke="#1c1917" stroke-width="3.2" stroke-dasharray="10 5"/>
+      </g>
+
+      <!-- PCB CAPTEUR + TMP117 CARTOON -->
+      <g class="pcb-drop">
+        <rect class="draw d4" x="580" y="295" width="120" height="56" rx="6" fill="#38bdf8" stroke="#1c1917" stroke-width="3.2"/>
+        <circle cx="620" cy="318" r="4" fill="#1c1917"/>
+        <circle cx="660" cy="318" r="4" fill="#1c1917"/>
+        <path d="M 624 333 Q 640 342 656 333" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+
+        <path class="draw d4" d="M 240 235 L 1040 235 L 1040 295 L 240 295 Z"
+              fill="#86efac" stroke="#1c1917" stroke-width="3.5"/>
+      </g>
+
+      <!-- THERMOMÈTRE CARTOON À DROITE -->
+      <g transform="translate(1110, 180)">
+        <rect x="22" y="0" width="26" height="145" rx="13" fill="#fff" stroke="#1c1917" stroke-width="3"/>
+        <circle cx="35" cy="155" r="24" fill="#ef4444" stroke="#1c1917" stroke-width="3"/>
+        <rect x="29" y="35" width="12" height="115" fill="#ef4444"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="controls"><button onclick="replay()">🔄 Rejouer</button></div>
+<script>
+function replay() {
+  const s = document.getElementById('sheet');
+  s.parentNode.replaceChild(s.cloneNode(true), s);
+}
+</script>
+</body>
+</html>

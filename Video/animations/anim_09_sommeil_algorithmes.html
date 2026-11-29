@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SmileWatch — Anim #9 : Sommeil, Réveil Doux & MLC (Visuel pur)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1c1917; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
+  }
+  .sheet {
+    width: 1280px; height: 720px; background: #fbf7ee;
+    border: 3px solid #292524; border-radius: 6px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .paper-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(120, 113, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+  .draw { stroke-dasharray: 2200; stroke-dashoffset: 2200; animation: sketch 2.2s ease-out forwards; }
+  @keyframes sketch { to { stroke-dashoffset: 0; } }
+  @keyframes buzzShake {
+    0%, 70%, 100% { transform: translate(0, 0); }
+    75% { transform: translate(-4px, 2px); }
+    80% { transform: translate(4px, -2px); }
+    85% { transform: translate(-4px, -2px); }
+    90% { transform: translate(4px, 2px); }
+  }
+  .vibrate { animation: buzzShake 2s infinite; }
+  .controls { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  button {
+    background: #fef08a; color: #1c1917; border: 2px solid #1c1917;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="paper-grid"></div>
+  <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+
+    <g filter="url(#ink)">
+      <!-- HAUT : HYPNOGRAMME SOMMEIL + FENÊTRE RÉVEIL DOUX -20 MIN -->
+      <rect x="70" y="65" width="1140" height="310" rx="16" fill="#ffffff" stroke="#1c1917" stroke-width="3.2"/>
+
+      <!-- Lune cartoon à gauche -->
+      <path d="M 135 120 A 32 32 0 1 0 175 165 A 24 24 0 1 1 135 120 Z" fill="#fef08a" stroke="#1c1917" stroke-width="2.8"/>
+
+      <!-- Fenêtre de réveil doux -20 min (verte) -->
+      <rect x="920" y="95" width="150" height="245" rx="8" fill="#bbf7d0" opacity="0.65" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+      <!-- Courbe des cycles de sommeil (profond -> léger -> réveil) -->
+      <path class="draw" d="M 185 160 L 260 160 L 290 290 L 420 290 L 450 200 L 560 200 L 590 310 L 720 310 L 760 210 L 890 210 L 940 165 L 1030 165"
+            fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Vibreur qui déclenche dans la zone verte -->
+      <g class="vibrate" transform="translate(1110, 145)">
+        <rect x="0" y="0" width="60" height="90" rx="12" fill="#fed7aa" stroke="#1c1917" stroke-width="3"/>
+        <path d="M -16 25 Q -26 45 -16 65 M 76 25 Q 86 45 76 65" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <!-- BAS GAUCHE : FUSION 3 CAPTEURS (SOMMEIL / PRÉ-MALADIE) -->
+      <rect x="70" y="415" width="540" height="235" rx="16" fill="#f0f9ff" stroke="#1c1917" stroke-width="3.2"/>
+      <!-- Coeur (RHR/HRV) -->
+      <path d="M 175 555 C 140 525 140 490 162 490 C 172 490 175 500 175 500 C 175 500 178 490 188 490 C 210 490 210 525 175 555 Z" fill="#ef4444" stroke="#1c1917" stroke-width="3"/>
+      <!-- Thermomètre (TMP117) -->
+      <rect x="325" y="465" width="22" height="75" rx="11" fill="#fff" stroke="#1c1917" stroke-width="3"/>
+      <circle cx="336" cy="545" r="18" fill="#ea580c" stroke="#1c1917" stroke-width="3"/>
+      <!-- Onde IMU (LSM6DSOX) -->
+      <path d="M 445 520 L 470 520 L 485 480 L 505 560 L 525 500 L 540 520 L 565 520" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- BAS DROITE : MACHINE LEARNING CORE (ARBRE DE DÉCISION DANS LE CAPTEUR) -->
+      <rect x="650" y="415" width="560" height="235" rx="16" fill="#f0fdf4" stroke="#1c1917" stroke-width="3.2"/>
+      <!-- Arbre de décision visuel -->
+      <circle cx="930" cy="465" r="20" fill="#fef08a" stroke="#1c1917" stroke-width="3"/>
+      <line x1="915" y1="480" x2="820" y2="530" stroke="#1c1917" stroke-width="3"/>
+      <line x1="945" y1="480" x2="1040" y2="530" stroke="#1c1917" stroke-width="3"/>
+      <circle cx="820" cy="545" r="18" fill="#bae6fd" stroke="#1c1917" stroke-width="2.8"/>
+      <circle cx="1040" cy="545" r="18" fill="#fed7aa" stroke="#1c1917" stroke-width="2.8"/>
+      <line x1="805" y1="560" x2="755" y2="605" stroke="#1c1917" stroke-width="2.5"/>
+      <line x1="835" y1="560" x2="885" y2="605" stroke="#1c1917" stroke-width="2.5"/>
+      <circle cx="755" cy="615" r="14" fill="#4ade80" stroke="#1c1917" stroke-width="2.5"/>
+      <circle cx="885" cy="615" r="14" fill="#4ade80" stroke="#1c1917" stroke-width="2.5"/>
+      <line x1="1025" y1="560" x2="985" y2="605" stroke="#1c1917" stroke-width="2.5"/>
+      <line x1="1055" y1="560" x2="1095" y2="605" stroke="#1c1917" stroke-width="2.5"/>
+      <circle cx="985" cy="615" r="14" fill="#4ade80" stroke="#1c1917" stroke-width="2.5"/>
+      <circle cx="1095" cy="615" r="14" fill="#4ade80" stroke="#1c1917" stroke-width="2.5"/>
+    </g>
+  </svg>
+</div>
+<div class="controls"><button onclick="replay()">🔄 Rejouer</button></div>
+<script>
+function replay() {
+  const s = document.getElementById('sheet');
+  s.parentNode.replaceChild(s.cloneNode(true), s);
+}
+</script>
+</body>
+</html>

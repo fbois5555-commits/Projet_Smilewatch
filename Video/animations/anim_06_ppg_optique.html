@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SmileWatch — Anim #6 : Chaîne Optique MAX30101 & Masque Kapton</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1c1917; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
+  }
+  .sheet {
+    width: 1280px; height: 720px; background: #fbf7ee;
+    border: 3px solid #292524; border-radius: 6px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .paper-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(120, 113, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+  @keyframes lightFlow { 0% { stroke-dashoffset: 36; } 100% { stroke-dashoffset: 0; } }
+  .ray-bad { stroke-dasharray: 10 8; animation: lightFlow 0.9s linear infinite; }
+  .ray-good { stroke-dasharray: 12 12; animation: lightFlow 1.2s linear infinite; }
+  @keyframes pulseHeart {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .vessel-pulse { transform-origin: 950px 565px; animation: pulseHeart 1.1s ease-in-out infinite; }
+  .controls { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  button {
+    background: #fef08a; color: #1c1917; border: 2px solid #1c1917;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="paper-grid"></div>
+  <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <marker id="arrGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+      </marker>
+      <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+      </marker>
+    </defs>
+
+    <g filter="url(#ink)">
+      <!-- GAUCHE : SANS MASQUE KAPTON (DIAPHONIE DANS LE VERRE) -->
+      <g transform="translate(55, 65)">
+        <rect width="545" height="590" rx="14" fill="#fff1f2" stroke="#1c1917" stroke-width="3"/>
+        <path d="M 45 40 L 85 80 M 85 40 L 45 80" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+
+        <!-- PCB + MAX30101 -->
+        <rect x="85" y="130" width="375" height="45" rx="5" fill="#86efac" stroke="#1c1917" stroke-width="3"/>
+        <rect x="165" y="175" width="215" height="65" rx="5" fill="#334155" stroke="#1c1917" stroke-width="3"/>
+        <!-- LED & Photodiode -->
+        <circle cx="215" cy="215" r="14" fill="#4ade80" stroke="#1c1917" stroke-width="2.5"/>
+        <rect x="315" y="201" width="28" height="28" rx="4" fill="#38bdf8" stroke="#1c1917" stroke-width="2.5"/>
+
+        <!-- Verre minéral 12 mm -->
+        <rect x="105" y="285" width="335" height="48" rx="5" fill="#bae6fd" stroke="#1c1917" stroke-width="3"/>
+
+        <!-- Rayons parasites qui rebondissent dans le verre ! -->
+        <path class="ray-bad" d="M 215 232 L 270 308 L 328 232" fill="none" stroke="#dc2626" stroke-width="5.5" marker-end="url(#arrRed)"/>
+
+        <!-- Peau en bas (non atteinte) -->
+        <path d="M 65 445 Q 272 425 480 445 L 480 545 L 65 545 Z" fill="#fed7aa" stroke="#1c1917" stroke-width="3"/>
+      </g>
+
+      <!-- DROITE : AVEC MASQUE KAPTON NOIR 120 µm -->
+      <g transform="translate(650, 65)">
+        <rect width="575" height="590" rx="14" fill="#f0fdf4" stroke="#1c1917" stroke-width="3"/>
+        <path d="M 45 60 L 65 82 L 100 40" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- PCB + MAX30101 -->
+        <rect x="100" y="130" width="375" height="45" rx="5" fill="#86efac" stroke="#1c1917" stroke-width="3"/>
+        <rect x="180" y="175" width="215" height="65" rx="5" fill="#334155" stroke="#1c1917" stroke-width="3"/>
+        <!-- LED & Photodiode -->
+        <circle cx="230" cy="215" r="14" fill="#4ade80" stroke="#1c1917" stroke-width="2.5"/>
+        <rect x="330" y="201" width="28" height="28" rx="4" fill="#38bdf8" stroke="#1c1917" stroke-width="2.5"/>
+
+        <!-- MASQUE KAPTON NOIR (barrière centrale) -->
+        <rect x="276" y="210" width="24" height="75" rx="3" fill="#1c1917" stroke="#000000" stroke-width="2"/>
+
+        <!-- Verre minéral 12 mm -->
+        <rect x="120" y="285" width="335" height="48" rx="5" fill="#bae6fd" stroke="#1c1917" stroke-width="3"/>
+
+        <!-- Peau + vaisseau sanguin qui pulse -->
+        <path d="M 75 445 Q 288 425 500 445 L 500 545 L 75 545 Z" fill="#fed7aa" stroke="#1c1917" stroke-width="3"/>
+        <path d="M 110 495 Q 288 515 465 495" fill="none" stroke="#dc2626" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+
+        <!-- Rayon optique propre qui traverse jusqu'au vaisseau et remonte -->
+        <path class="ray-good" d="M 230 232 L 230 470 Q 288 525 344 470 L 344 232"
+              fill="none" stroke="#16a34a" stroke-width="5.5" marker-end="url(#arrGreen)"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="controls"><button onclick="replay()">🔄 Rejouer</button></div>
+<script>
+function replay() {
+  const s = document.getElementById('sheet');
+  s.parentNode.replaceChild(s.cloneNode(true), s);
+}
+</script>
+</body>
+</html>

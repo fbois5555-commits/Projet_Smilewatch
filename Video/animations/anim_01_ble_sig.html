@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SmileWatch — Anim #1 : Zéro App (Visuel pur)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1c1917; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
+  }
+  .sheet {
+    width: 1280px; height: 720px; background: #fbf7ee;
+    border: 3px solid #292524; border-radius: 6px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .paper-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(120, 113, 108, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+  .draw { stroke-dasharray: 2500; stroke-dashoffset: 2500; animation: sketch 1.4s ease-out forwards; }
+  .d1 { animation-delay: 0.2s; }
+  .d2 { animation-delay: 0.8s; }
+  @keyframes sketch { to { stroke-dashoffset: 0; } }
+  .fade-pop { opacity: 0; animation: fadeIn 0.55s ease-out forwards; }
+  .p1 { animation-delay: 0.4s; }
+  .p2 { animation-delay: 1.1s; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes packetMove { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+  .ble-flow { stroke-dasharray: 12 12; animation: packetMove 1s linear infinite; }
+  .controls { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  button {
+    background: #fef08a; color: #1c1917; border: 2px solid #1c1917;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="paper-grid"></div>
+  <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <marker id="arrBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+      </marker>
+      <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+      </marker>
+    </defs>
+
+    <g filter="url(#ink)">
+      <!-- HAUT : SYSTÈME FERMÉ (Cadenas + App barrée) -->
+      <g class="fade-pop p1">
+        <rect x="110" y="65" width="1060" height="150" rx="16" fill="#fee2e2" stroke="#1c1917" stroke-width="3" stroke-dasharray="10 5"/>
+        <!-- Petite montre -->
+        <circle cx="240" cy="140" r="42" fill="#fff" stroke="#1c1917" stroke-width="3"/>
+        <line x1="240" y1="140" x2="240" y2="115" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="240" y1="140" x2="262" y2="148" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 305 140 L 470 140" stroke="#dc2626" stroke-width="4" marker-end="url(#arrRed)"/>
+        <!-- Cadenas fermé -->
+        <rect x="510" y="128" width="60" height="48" rx="6" fill="#fca5a5" stroke="#1c1917" stroke-width="3"/>
+        <path d="M 522 128 L 522 108 A 18 18 0 0 1 558 108 L 558 128" fill="none" stroke="#1c1917" stroke-width="3.5"/>
+        <path d="M 595 140 L 760 140" stroke="#dc2626" stroke-width="4" marker-end="url(#arrRed)"/>
+        <!-- Téléphone + App barrée -->
+        <rect x="800" y="88" width="70" height="104" rx="10" fill="#fff" stroke="#1c1917" stroke-width="3"/>
+        <rect x="818" y="118" width="34" height="34" rx="6" fill="#fca5a5" stroke="#1c1917" stroke-width="2.5"/>
+        <!-- Grande croix rouge -->
+        <path d="M 1010 110 L 1070 170 M 1070 110 L 1010 170" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+      </g>
+
+      <!-- BAS : SMILEWATCH → PROFILS UNIVERSELS → SMARTPHONE -->
+      <g class="draw d1">
+        <!-- Montre gauche -->
+        <rect x="135" y="305" width="160" height="270" rx="26" fill="#e2e8f0" stroke="#1c1917" stroke-width="3.5"/>
+        <circle cx="215" cy="440" r="85" fill="#ffffff" stroke="#1c1917" stroke-width="3.5"/>
+        <line x1="215" y1="440" x2="215" y2="385" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="215" y1="440" x2="255" y2="455" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>
+        <rect x="182" y="472" width="66" height="30" rx="5" fill="#1e293b"/>
+      </g>
+
+      <!-- 4 Flux animés avec icônes pures -->
+      <g class="fade-pop p2">
+        <!-- Flux 1 : Horloge -->
+        <path class="ble-flow" d="M 320 330 L 840 330" fill="none" stroke="#0284c7" stroke-width="4.5" marker-end="url(#arrBlue)"/>
+        <circle cx="580" cy="330" r="28" fill="#fef08a" stroke="#1c1917" stroke-width="2.8"/>
+        <line x1="580" y1="330" x2="580" y2="314" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+        <line x1="580" y1="330" x2="594" y2="336" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Flux 2 : Cloche notification -->
+        <path class="ble-flow" d="M 840 405 L 320 405" fill="none" stroke="#0284c7" stroke-width="4.5" marker-end="url(#arrBlue)"/>
+        <circle cx="580" cy="405" r="28" fill="#fed7aa" stroke="#1c1917" stroke-width="2.8"/>
+        <path d="M 568 414 L 592 414 L 588 398 A 8 8 0 0 0 572 398 Z" fill="#ea580c" stroke="#1c1917" stroke-width="2.2"/>
+
+        <!-- Flux 3 : Coeur -->
+        <path class="ble-flow" d="M 320 480 L 840 480" fill="none" stroke="#0284c7" stroke-width="4.5" marker-end="url(#arrBlue)"/>
+        <circle cx="580" cy="480" r="28" fill="#bbf7d0" stroke="#1c1917" stroke-width="2.8"/>
+        <path d="M 580 494 C 562 480 562 465 573 465 C 578 465 580 470 580 470 C 580 470 582 465 587 465 C 598 465 598 480 580 494 Z" fill="#dc2626" stroke="#1c1917" stroke-width="2"/>
+
+        <!-- Flux 4 : Batterie -->
+        <path class="ble-flow" d="M 320 555 L 840 555" fill="none" stroke="#0284c7" stroke-width="4.5" marker-end="url(#arrBlue)"/>
+        <circle cx="580" cy="555" r="28" fill="#e9d5ff" stroke="#1c1917" stroke-width="2.8"/>
+        <rect x="564" y="544" width="28" height="22" rx="3" fill="#4ade80" stroke="#1c1917" stroke-width="2.2"/>
+        <rect x="592" y="550" width="5" height="10" fill="#1c1917"/>
+      </g>
+
+      <!-- Smartphone droite + Check vert -->
+      <g class="draw d2">
+        <rect x="880" y="280" width="210" height="330" rx="24" fill="#334155" stroke="#1c1917" stroke-width="3.5"/>
+        <rect x="900" y="308" width="170" height="270" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/>
+        <!-- Grand Checkmark vert -->
+        <path d="M 940 445 L 972 480 L 1035 405" fill="none" stroke="#16a34a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="controls"><button onclick="replay()">🔄 Rejouer</button></div>
+<script>
+function replay() {
+  const s = document.getElementById('sheet');
+  s.parentNode.replaceChild(s.cloneNode(true), s);
+}
+</script>
+</body>
+</html>
