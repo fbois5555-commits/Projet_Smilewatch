@@ -181,9 +181,21 @@
       <div class="row">
         <button class="btn btn-purple" onclick="pullHistoryBLE()">📥 Importer Séances BLE</button>
         <button class="btn btn-amber" onclick="addDemoSession()">➕ Ajouter Séance Démo</button>
+        <button class="btn btn-cyan" onclick="document.getElementById('import-session-file').click()">📂 Importer JSON/CSV</button>
+        <input type="file" id="import-session-file" accept=".json,.csv" style="display:none" onchange="importSessionsFromFile(event)">
         <button class="btn btn-green" onclick="exportAllCSV()">📄 Export CSV Complet</button>
         <button class="btn" onclick="clearArchive()">🗑️ Vider</button>
       </div>
+    </div>
+    <div class="row" style="margin-top:0.75rem; padding:0.65rem; background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:8px;">
+      <strong style="font-size:0.82rem;">⚡ Générateur Strava :</strong>
+      <select id="gen-sport" style="background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.35rem 0.5rem; font-size:0.8rem;"></select>
+      <input type="datetime-local" id="gen-date" style="background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.3rem 0.45rem; font-size:0.78rem;">
+      <span class="small">Durée(min):</span><input type="number" id="gen-min" value="35" min="1" max="600" style="width:58px;">
+      <span class="small">FC Moy:</span><input type="number" id="gen-bpm" value="148" min="45" max="220" style="width:58px;">
+      <span class="small">Dist(km):</span><input type="number" id="gen-dist" value="6.2" step="0.1" min="0" style="width:58px;">
+      <span class="small">Kcal:</span><input type="number" id="gen-kcal" value="380" min="1" max="5000" style="width:62px;">
+      <button class="btn btn-cyan" onclick="generateCustomSession()">➕ Générer &amp; Ajouter</button>
     </div>
     <table>
       <thead>
@@ -480,29 +492,158 @@ function downloadBlob(filename, mime, content) {
   URL.revokeObjectURL(url);
 }
 
+function initStravaGenerator() {
+  const sel = document.getElementById('gen-sport');
+  if (sel && !sel.options.length) {
+    SPORT_LABELS.forEach((lbl, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = lbl;
+      if (idx === 1) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+  const dt = document.getElementById('gen-date');
+  if (dt && !dt.value) {
+    const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    dt.value = now.toISOString().slice(0, 16);
+  }
+}
+
+function generateCustomSession() {
+  const sport_idx = parseInt(document.getElementById('gen-sport').value, 10) || 0;
+  const dateStr = document.getElementById('gen-date').value;
+  const ts = dateStr ? new Date(dateStr).getTime() : Date.now();
+  const durMin = Math.max(1, parseInt(document.getElementById('gen-min').value, 10) || 30);
+  const avg_bpm = Math.max(45, Math.min(220, parseInt(document.getElementById('gen-bpm').value, 10) || 145));
+  const dist_km = Math.max(0, parseFloat(document.getElementById('gen-dist').value) || 0);
+  const kcal = Math.max(1, parseInt(document.getElementById('gen-kcal').value, 10) || Math.round(durMin * avg_bpm / 15));
+  const list = loadArchive();
+  list.unshift({
+    id: Date.now(),
+    ts: Number.isFinite(ts) ? ts : Date.now(),
+    sport_idx,
+    duration_sec: durMin * 60,
+    avg_bpm,
+    dist_m: Math.round(dist_km * 1000),
+    kcal,
+    hrr_drop: 24 + Math.floor(Math.random() * 14)
+  });
+  saveArchive(list);
+  logWeb(`Séance Strava générée : ${SPORT_LABELS[sport_idx]} (${durMin} min, ${dist_km} km, ${avg_bpm} BPM).`);
+}
+
+function importSessionsFromFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const txt = String(reader.result || '').trim();
+      const imported = [];
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(txt);
+        const arr = Array.isArray(parsed) ? parsed : [parsed];
+        for (const item of arr) {
+          const spIdx = typeof item.sport_idx === 'number'
+            ? item.sport_idx
+            : Math.max(0, SPORT_LABELS.indexOf(String(item.sport || 'COURSE').toUpperCase()));
+          imported.push({
+            id: item.id || Date.now() + imported.length,
+            ts: item.ts ? new Date(item.ts).getTime() : Date.now(),
+            sport_idx: spIdx,
+            duration_sec: Number(item.duration_sec || (item.duration_min ? item.duration_min * 60 : 1800)),
+            avg_bpm: Number(item.avg_bpm || 145),
+            dist_m: Number(item.dist_m || (item.dist_km ? item.dist_km * 1000 : 0)),
+            kcal: Number(item.kcal || 300),
+            hrr_drop: Number(item.hrr_drop || 25)
+          });
+        }
+      } else {
+        const rows = txt.split(/\r?\n/).filter(Boolean);
+        for (let i = 0; i < rows.length; i++) {
+          const cols = rows[i].split(',').map(c => c.trim());
+          if (i === 0 && /date|sport/i.test(cols[0])) continue;
+          if (cols.length < 4) continue;
+          const ts = new Date(cols[0]).getTime() || Date.now();
+          const spIdx = Math.max(0, SPORT_LABELS.indexOf(cols[1].toUpperCase()));
+          imported.push({
+            id: Date.now() + i,
+            ts,
+            sport_idx: spIdx,
+            duration_sec: Number(cols[2]) || 1800,
+            avg_bpm: Number(cols[3]) || 145,
+            kcal: Number(cols[4]) || 300,
+            hrr_drop: Number(cols[5]) || 25,
+            dist_m: Number(cols[6]) || 0
+          });
+        }
+      }
+      if (!imported.length) {
+        logWeb('Import : aucune séance valide trouvée dans le fichier.');
+        return;
+      }
+      const list = loadArchive();
+      saveArchive([...imported, ...list]);
+      logWeb(`Import réussi : ${imported.length} séance(s) ajoutée(s) depuis ${file.name}.`);
+    } catch (e) {
+      logWeb(`Erreur import ${file.name} : ${e.message}`);
+    } finally {
+      ev.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
 function exportSessionTCX(index) {
   const list = loadArchive();
   const s = list[index];
   if (!s) return;
-  const iso = new Date(s.ts).toISOString();
+  const startMs = Number(s.ts) || Date.now();
+  const iso = new Date(startMs).toISOString();
+  const dur = Math.max(60, Number(s.duration_sec) || 1800);
+  const avgBpm = Math.max(45, Math.min(220, Number(s.avg_bpm) || 145));
+  const maxBpm = Math.min(220, avgBpm + 14);
+  const distM = Math.max(0, Number(s.dist_m) || 0);
   const sp = SPORT_LABELS[s.sport_idx % SPORT_LABELS.length];
+  const tcxSport = (sp === 'COURSE' || sp === 'TRAIL' || sp === 'RANDO' || sp === 'MARCHE')
+    ? 'Running'
+    : (sp === 'VELO' ? 'Biking' : 'Other');
+
+  const stepSec = 15;
+  const steps = Math.max(2, Math.floor(dur / stepSec));
+  const trackpoints = [];
+  for (let i = 0; i <= steps; i++) {
+    const ratio = i / steps;
+    const tIso = new Date(startMs + Math.round(ratio * dur) * 1000).toISOString();
+    const wave = Math.sin(ratio * Math.PI) * 10 - (1 - ratio) * 12;
+    const hr = Math.max(55, Math.min(maxBpm, Math.round(avgBpm + wave)));
+    const distTag = distM > 0 ? `\n          <DistanceMeters>${(distM * ratio).toFixed(1)}</DistanceMeters>` : '';
+    trackpoints.push(`        <Trackpoint>\n          <Time>${tIso}</Time>${distTag}\n          <HeartRateBpm><Value>${hr}</Value></HeartRateBpm>\n        </Trackpoint>`);
+  }
+
   const tcx = `<?xml version="1.0" encoding="UTF-8"?>
 <TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
   <Activities>
-    <Activity Sport="${sp === 'COURSE' || sp === 'TRAIL' ? 'Running' : sp === 'VELO' ? 'Biking' : 'Other'}">
+    <Activity Sport="${tcxSport}">
       <Id>${iso}</Id>
       <Lap StartTime="${iso}">
-        <TotalTimeSeconds>${s.duration_sec}</TotalTimeSeconds>
+        <TotalTimeSeconds>${dur}</TotalTimeSeconds>
+        <DistanceMeters>${distM.toFixed(1)}</DistanceMeters>
         <Calories>${s.kcal}</Calories>
-        <AverageHeartRateBpm><Value>${s.avg_bpm}</Value></AverageHeartRateBpm>
+        <AverageHeartRateBpm><Value>${avgBpm}</Value></AverageHeartRateBpm>
+        <MaximumHeartRateBpm><Value>${maxBpm}</Value></MaximumHeartRateBpm>
         <Intensity>Active</Intensity>
         <TriggerMethod>Manual</TriggerMethod>
+        <Track>
+${trackpoints.join('\n')}
+        </Track>
       </Lap>
     </Activity>
   </Activities>
 </TrainingCenterDatabase>`;
   downloadBlob(`smilewatch_${sp.toLowerCase().replace(/[^a-z0-9]/g, '_')}.tcx`, 'application/vnd.garmin.tcx+xml', tcx);
-  logWeb(`Export Strava .TCX généré pour ${sp}.`);
+  logWeb(`Export Strava .TCX complet (${steps + 1} trackpoints) généré pour ${sp}.`);
 }
 
 function exportAllCSV() {
@@ -601,6 +742,7 @@ function sendProgramBLE() {
 
 document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
+  initStravaGenerator();
   renderArchive();
   renderProgramList();
   updateLastSyncUI(localStorage.getItem(storageKey('sync')));
