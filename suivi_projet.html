@@ -571,7 +571,7 @@
             <a href="ROADMAP_PROGRAMMATION_V2.md" class="btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">🗺️ Roadmap Firmware &amp; Test Étanchéité</a>
             <a href="simulateur_montre.html" class="btn btn-cyan" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">⌚ Simulateur Montre &amp; Code C</a>
             <div class="stat-chip">
-                <span class="label">Jalon Figeage V2.1</span>
+                <span class="label">Couperet École (&lt; 16 Déc)</span>
                 <span class="val" id="countdown-days">-- j</span>
             </div>
             <div class="stat-chip">
@@ -600,9 +600,9 @@
             </div>
 
             <div class="countdown-box">
-                <span class="sub">🎯 Objectif Jalon V2.1</span>
-                <div class="timer" id="timer-display">Dimanche 15 Nov</div>
-                <span class="target">Figeage V2.1 ➔ PCBA JLCPCB + SLM 316L</span>
+                <span class="sub">🎯 Jalon Couperet Avant Janvier</span>
+                <div class="timer" id="timer-display">Mercredi 16 Déc</div>
+                <span class="target">Réception PCBA / École (puis reprise 08–22 Jan)</span>
             </div>
         </section>
 
@@ -1099,7 +1099,7 @@
                             <td><strong>Mouvement Horloger Quartz</strong></td>
                             <td>Miyota 2035 (Modifié 2 fils)</td>
                             <td>Aiguilles analogiques (x2 montres)</td>
-                            <td><span class="status-badge status-stock">✅ 2 en stock atelier + 2 neufs commandés chez Sparks (09 Nov)</span></td>
+                            <td><span class="status-badge status-stock">✅ 4 en stock (2 atelier + 2 neufs reçus le 18 Nov — #3064648)</span></td>
                         </tr>
                         <tr>
                             <td><strong>Jeux d'aiguilles</strong></td>
@@ -1144,10 +1144,28 @@
                             <td><span class="status-badge status-stock">✅ Reçu (18 Nov 2026) — même colis Cousins UK #3064648</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Mousses Poron & Adhésifs</strong></td>
-                            <td>Poron microcellulaire + Kapton</td>
-                            <td>Amortisseur vibreur 4.5mm & calage batterie</td>
+                            <td><strong>Mousses Poron &amp; Adhésifs</strong></td>
+                            <td>Poron microcellulaire + Kapton + cale batterie</td>
+                            <td>Amortisseur vibreur 4.5mm &amp; maintien LIR3048</td>
                             <td><span class="status-badge status-ordered">🟡 Mousse vibreur OK — Prévoir Kapton &amp; calage batterie (TP8)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pad &amp; Pont Thermique (TMP117)</strong></td>
+                            <td>Würth WE-TGF 2,0 mm + Disque Inox 304 (Ø3,90×0,8 mm)</td>
+                            <td>Interface thermique peau ↔ TMP117 (jeu 1,38 mm → 31 %)</td>
+                            <td><span class="status-badge status-ordered">🚚 Échantillon WE-TGF demandé + Découpe laser JLCCNC commandée (01 Déc)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Joint Torique O-ring (38×1)</strong></td>
+                            <td>O-ring 38×1 mm (123Roulement #C81189729)</td>
+                            <td>Étanchéité radiale Base / Carrure (alésage Ø39 mm)</td>
+                            <td><span class="status-badge status-ordered">🚚 Expédié 01 Déc — Chronopost XR748588386TS (est. 04–08 Déc)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hors-PCBA à acheter (J2/J1 &amp; BT1)</strong></td>
+                            <td>Samtec TW-05-02-G-D-157-075 + Harwin S1921-46R</td>
+                            <td>Liaison inter-cartes (3,99 mm) &amp; contact + batterie</td>
+                            <td><span class="status-badge status-todo">🛒 À commander (Mouser / Farnell)</span></td>
                         </tr>
                         <tr>
                             <td><strong>Taraud & 2 Mouvements Miyota</strong></td>
@@ -1189,7 +1207,7 @@
                             <td><strong>Bases Inférieures (Fond de boîte)</strong></td>
                             <td>Impression Résine Haute Précision Extérieure (SLA)</td>
                             <td>Logement capteurs (TMP117, MAX30101), batterie & O-ring (x2)</td>
-                            <td><span class="status-badge status-todo">🟡 Retour proto résine (21 Nov) : clipsage &amp; O-ring à reprendre — joint 38&times;1 (123Roulement <code>#C81189729</code>) expédié le 01 Déc (Chronopost <code>XR748588386TS</code>) — figeage &amp; commande SLA après réception carrures SLM</span></td>
+                            <td><span class="status-badge status-todo">🟡 Retour proto résine (21 Nov) : clipsage &amp; gorge Ø37,5 mm à reprendre — figeage &amp; commande SLA après réception carrures SLM</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1199,67 +1217,39 @@
         <!-- TAB 3: ROADMAP GLOBALE -->
         <div id="tab-roadmap" class="tab-content">
             <div class="tasks-list">
-                <div class="task-card">
+                <div class="task-card completed">
                     <div class="task-info">
-                        <div class="task-title">📅 S1 (26 Oct - 01 Nov) [Vacances Toussaint] : Figeage Smilewatch V2 & Commandes Usines</div>
-                        <div class="task-desc">Corrections KiCad V2 (DRV2605L, Miyota, DELs debug), Tracé PCB Cadran FR4 0.4mm, validation STEP SLM 316L, commandes outillage. <strong>Jalon Critique : Commande Dimanche 01 Nov !</strong></div>
+                        <div class="task-title">✅ S1–S5 (26 Oct – 29 Nov) : Audit 360°, Sprint V2.1 &amp; Commandes Hardware Lancées</div>
+                        <div class="task-desc">Figeage KiCad V2.1 (<code>ERC=0 / DRC=0</code>), lancement PCBA <code>Carte_V2</code> (<code>#W2026112203094487</code>), commande école <code>Carte_Capteur_V1</code> &amp; <code>Cadran</code>, commande 4&times; carrures SLM 316L (<code>#W2026111717260831</code>), réception taraud/Miyota/poussoirs (8/8).</div>
+                        <div class="task-tags"><span class="tag-pill tag-kicad">Terminé</span></div>
+                    </div>
+                </div>
+                <div class="task-card" style="border-color: rgba(0, 229, 255, 0.45); background: rgba(0, 229, 255, 0.06);">
+                    <div class="task-info">
+                        <div class="task-title">📍 S6 (30 Nov – 06 Déc) : Semaine En Cours — Réception Carrures SLM, O-ring &amp; Prépa Base SLA</div>
+                        <div class="task-desc"><strong>01 Déc :</strong> PCBA <code>#W2026112203094487</code> en prod ✅, O-ring <code>38&times;1</code> expédié Chronopost (est. 04–08 Déc), échantillon Würth <code>WE-TGF</code> <code>2,0 mm</code> + découpe laser pont thermique commandés ✅.<br><strong>À boucler cette semaine :</strong> commander <code>S1921-46R</code> + <code>Samtec TW-05-02-G-D-157-075</code>, réceptionner les 4 carrures SLM (YunExpress/GOFO), ajuster <code>Base.SLDPRT</code> (gorge <code>Ø 37,5 mm</code> + clips) et lancer l'impression SLA.</div>
                         <div class="task-tags"><span class="tag-pill tag-urgent">Semaine En Cours</span></div>
                     </div>
                 </div>
                 <div class="task-card">
                     <div class="task-info">
-                        <div class="task-title">🤖 S2 (02 - 08 Nov) : CdF Gros Robot &amp; Audit d'Ingénierie Global 360° Smilewatch (08 Nov)</div>
-                        <div class="task-desc"><strong>Mardi 13h30 (FabLab CdF) :</strong> Coordination mécanique avec Alexis, lancement système de tir et rails.<br><strong>Week-end (06-08 Nov) :</strong> Refonte emboîtement Base/Carrure et Audit Global 360° KiCad + SolidWorks (détection des 8 bloquants P0 avant commande).</div>
-                        <div class="task-tags"><span class="tag-pill tag-kicad">Audit 360° Terminé</span></div>
-                    </div>
-                </div>
-                <div class="task-card" style="border-color: rgba(0, 229, 255, 0.45); background: rgba(0, 229, 255, 0.06);">
-                    <div class="task-info">
-                        <div class="task-title">🚨 S3 (09 - 15 Nov) : CdF Bras 4 axes, Sprint Correctif V2.1 &amp; Envoi Commandes JLCPCB / SLM</div>
-                        <div class="task-desc"><strong>Lundi 09 Nov (08h30 - 10h30, Agenda Google) :</strong> Reprise SolidWorks du montage d'assemblage &amp; correction de la chaîne de cotes aiguilles Miyota 2035.<br><strong>Mardi 13h30 (FabLab CdF) :</strong> Montage mécanique du bras 4 axes, servos Dynamixel XL430 et support ventouse.<br><strong>Soirées / WE (Smilewatch) :</strong> Résolution des tâches <code>t21..t28</code> (KiCad V2.1 + SolidWorks V2.1), création du projet CubeIDE <code>STM32WB55VGYx</code> et <strong>déclenchement des commandes PCBA + SLM 316L d'ici Dimanche 15 Nov</strong>.</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Semaine En Cours — Figeage V2.1</span></div>
-                    </div>
-                </div>
-                <div class="task-card">
-                    <div class="task-info">
-                        <div class="task-title">⚡ S4 (16 - 22 Nov) : CdF Préhenseur Ventouse & Réception PCBA Smilewatch</div>
-                        <div class="task-desc"><strong>Mardi 13h30 (FabLab CdF) :</strong> Tests préhension ventouse et cinématique bras.<br><strong>Maison (~16 Nov) :</strong> Réception colis PCBA JLCPCB ➔ 1er flash Tag-Connect (M0+ pile RF).<br><strong>Atelier (~18 Nov) :</strong> Réception brute SLM 316L ➔ <em>Dépôt immédiat en réusinage CNC (délai 8-10j)</em>.</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Jalon PCBA</span></div>
-                    </div>
-                </div>
-                <div class="task-card">
-                    <div class="task-info">
-                        <div class="task-title">📶 S5 (23 - 29 Nov) : CdF Intégration Élec/Méca & Révisions Partiel Signal</div>
-                        <div class="task-desc"><strong>Mardi 13h30 (FabLab CdF) :</strong> Intégration cartes électroniques et tir de balles.<br><strong>Smilewatch :</strong> Carrure en cours de réusinage CNC. Validation flash sans fil BLE OTA sur table à la maison.<br><strong>Révisions (10h bloquées) :</strong> Préparation intensive Partiel Signal (examen lun 30 nov). <em>(WE Rennes 27-29 nov)</em>.</div>
-                        <div class="task-tags"><span class="tag-pill tag-firmware">Réusinage CNC & Révisions</span></div>
-                    </div>
-                </div>
-                <div class="task-card">
-                    <div class="task-info">
-                        <div class="task-title">⚙️ S6 (30 Nov - 06 Déc) : Examen Signal, Trajectoires CdF & Récupération Carrure 316L</div>
-                        <div class="task-desc"><strong>Lundi 30 Nov 13h30 :</strong> Examen Signal.<br><strong>Mardi 13h30 (FabLab CdF) :</strong> Programmation trajectoires bras 4 axes et essais tir.<br><strong>Smilewatch :</strong> Récupération carrure 316L réusinée CNC, montage mécanique à blanc dans posage O4.<br><strong>Révisions (10h bloquées) :</strong> Préparation Partiel Automatique (examen lun 07 déc).</div>
-                        <div class="task-tags"><span class="tag-pill tag-meca">Carrure reçue</span></div>
-                    </div>
-                </div>
-                <div class="task-card">
-                    <div class="task-info">
-                        <div class="task-title">⏱️ S7 (07 - 13 Déc) : Examen Automatique, Répétition Match CdF & Assemblage Smilewatch</div>
-                        <div class="task-desc"><strong>Lundi 07 Déc 13h30 :</strong> Examen Automatique.<br><strong>Mardi 13h30 (FabLab CdF) :</strong> Match test complet du Gros Robot chrono en main.<br><strong>Smilewatch :</strong> Assemblage final Notice V3.8, pose cadran/aiguilles, fermeture étanche et charge Qi.<br><strong>Sport :</strong> 🏊 Dernières séances Piscine Mar 08 & Jeu 10 Déc.</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Dernière ligne droite</span></div>
-                    </div>
-                </div>
-                <div class="task-card" style="border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08);">
-                    <div class="task-info">
-                        <div class="task-title">🎓 S8 (14 - 15 Déc) : SOUTENANCE PROJET S7 GROS ROBOT CDF (Mardi 15 Décembre à 13h30)</div>
-                        <div class="task-desc"><strong>Lundi 14 Déc (18h-20h) :</strong> Répétition générale pitch & démo match CdF.<br><strong>Mardi 15 Déc (13h30) :</strong> Soutenance devant le jury ENSEA avec l'équipe (Yanis, Alexis, etc.) !<br><em>Smilewatch V2 est alors assemblée au poignet !</em></div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">SOUTENANCE ENSEA</span></div>
+                        <div class="task-title">⏱️ S7 (07 – 15 Déc) : Reprise Carrures Tour/Taraudage &amp; Premiers Tests PCBA (&lt; 16 Déc)</div>
+                        <div class="task-desc"><strong>Atelier / École :</strong> Alésage tour des carrures SLM (<code>Ø 39,00 mm</code> bas / portée saphir), perçage + chanfrein 45° + taraudage poussoirs, récupération <code>Carte_Capteur_V1</code> &amp; <code>Cadran</code> avant le <strong>16 Déc soir</strong>.<br><strong>Maison :</strong> Réception PCBA <code>Carte_V2</code> (si &lt; 16 Déc) ➔ 1er flash Tag-Connect (M0+ / BLE / OLED).</div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">Couperet 16 Déc</span></div>
                     </div>
                 </div>
                 <div class="task-card" style="opacity: 0.85;">
                     <div class="task-info">
-                        <div class="task-title">🛡️ Semaine de Secours Optionnelle (04 - 09 Janvier 2027)</div>
-                        <div class="task-desc">Semaine de réserve post-Noël si le réusinage CNC ou des finitions firmware sur la montre nécessitent du temps additionnel sans stress.</div>
-                        <div class="task-tags"><span class="tag-pill tag-cadran">Buffer Sécurité</span></div>
+                        <div class="task-title">⏸️ Trêve Hivernale (16 Déc – 07 Jan 2027)</div>
+                        <div class="task-desc">Fermeture école / pause projet : si le colis PCBA arrive après le 16 Déc, les tests matériels reprendront le <strong>08 Janvier</strong> (firmware continué en temps masqué si besoin).</div>
+                        <div class="task-tags"><span class="tag-pill tag-cadran">Pause</span></div>
+                    </div>
+                </div>
+                <div class="task-card" style="border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08);">
+                    <div class="task-info">
+                        <div class="task-title">🔥 S8–S9 (08 – 22 Jan 2027) : Sprint Final — Assemblage Complet, Étanchéité &amp; Fin Définitive</div>
+                        <div class="task-desc">Soudures manuelles hors-PCBA (<code>C39</code>, <code>J2</code>, <code>BT1/TP8</code>, bobines Qi &amp; Miyota), assemblage dans <code>Base</code> SLA + carrures 316L, pose cadran/aiguilles (posage O4), collage verre Ø12 mm + pont thermique, test d'étanchéité Witschi à sec, et validation firmware finale le <strong>22 Janvier</strong>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">Fin Définitive 22 Jan</span></div>
                     </div>
                 </div>
             </div>
@@ -1422,9 +1412,9 @@
             }
         }
 
-        // Countdown logic to Sunday Nov 15th 2026 (V2.1 Freeze)
+        // Countdown logic to Wednesday Dec 16th 2026 (School Cut-off)
         function updateCountdown() {
-            const targetDate = new Date("2026-11-15T23:59:59").getTime();
+            const targetDate = new Date("2026-12-16T18:00:00").getTime();
             const now = new Date().getTime();
             const diff = targetDate - now;
 
