@@ -91,12 +91,12 @@
   - Étude de chaîne de cotes pour éliminer tout risque d'hyperstatisme (effort transmis sur les pivots ou le canon d'aiguilles).
 
 ### Capteur Thermique & Interface Peau (TMP117)
-- [ ] **Fabrication du Disque Thermique** :
-  - Pièce cylindrique traversante assurant le contact cutané.
-  - Matériau recommandé : **Acier Inox 316L décolleté** (parfaite biocompatibilité cutanée, résistance à la sueur, aspect coordonné au boîtier) ou cuivre nickelé/doré.
+- [x] **Fabrication du Disque Thermique (`Pont_thermique.SLDPRT` — Commandé `01 Déc 2026`)** :
+  - Pièce cylindrique traversante (`Ø 3,90 mm × ép. 0,8 mm` pour lamage `0,70 mm` / alésage `Ø 4,10 mm` → dépassement peau `+0,10 mm`).
+  - Matériau & procédé : **Inox `304` découpe laser JLCCNC** (*As-Fabricated*, ébavurage léger papier fin `800–1200` avant collage étanche dans `Base.SLDPRT`).
 - [ ] **Pad Élastomère Thermique & Taux de compression** :
-  - Matériau type Bergquist Gap Pad (haute conductivité thermique > 3 W/m·K).
-  - **Taux de compression cible : 20% à 30%**. En dessous de 10%, la résistance thermique de contact augmente ; au-dessus de 40%, la contrainte mécanique excessive risque de fissurer le PCB ou d'arracher les soudures du boîtier DFN du TMP117.
+  - **Échantillon gratuit Würth `WE-TGF` `2,0 mm` demandé (`01 Déc 2026`)** pour le jeu CAO `1,38 mm` (`Ø 2,8 mm`) → **31 % d'écrasement nominal** (cible idéale **20–30 %**).
+  - *Rappel mécanique :* en dessous de 10 %, la résistance thermique de contact augmente ; au-dessus de 40 %, la contrainte mécanique excessive risque de fissurer le PCB ou d'arracher les soudures du boîtier DFN du TMP117.
 
 ### Base Inférieure en Résine
 - **Procédé de Fabrication Extérieur Confirmé (SLA / Stéréolithographie)** :
@@ -467,11 +467,11 @@ Secours (04-09 Jan)  [Optionnelle]        : Buffer de réserve post-Noël si fin
 | **Verre Fond (Bottom) 12 mm** | Glace minérale trempée Ø12 mm | ✅ **Reçu** | Fenêtre optique capteur cardio MAX30101 & TMP117. |
 | **Boutons Poussoirs** | 4 boutons poussoirs physiques latéraux | ✅ **Reçu (4 pièces)** | 2 boutons par montre. Prêts pour montage dans la carrure. |
 | **Colle UV Optique** | Adhésif acrylique polymérisable UV | ✅ **En Stock Atelier** | Prête pour le scellement étanche du verre minéral 12 mm. |
-| **Joint Torique Fond-Carrure** | O-ring Nitrile/Viton étanchéité radiale | 🚚 **En transit** | Commande en cours d'acheminement. |
+| **Joint Torique Fond-Carrure** | O-ring `38×1` étanchéité radiale (pour alésage carrure `Ø 39 mm`) | 🚚 **Commandé (01 Déc 2026)** | Montage avec graisse silicone + chanfrein d'entrée sur carrure (ou passage en `36×1` si besoin au test Witschi). |
 | **Mousses Poron & Outillage Flash** | Poron (vibreur OK) + calage/contact batterie (`TP8`) ; Tag-Connect + ST-Link | 🟡 **Vibreur & Flash OK (19 Nov)** | **Tag-Connect + ST-Link + Poron vibreur en stock ✅** ; prévoir calage élastique batterie (`TP8`) et valider le jeu sur `Base` de test avant fermeture définitive. |
 | **Micro-taraud Poussoirs & 2× Miyota 2035** | Taraud Horotec Ø2.50×0.20 + 2× Miyota 2035 de rechange (Cousins UK #3064648) | ✅ **Reçu (18 Nov 2026)** | Colis reçu le 18 Nov (avec d'autres articles pour tiers). Prêt pour taraudage après perçage + chanfrein 45°. |
 | **Composants Électroniques CMS** | `Carte_V2` & `Carte_Capteur_V1` (BOM JLCPCB assainie le 11-12 Nov) | 🟢 **Pré-commande JLCPCB effectuée (12 Nov 18h)** | **Pré-commande validée pour 2 prototypes** : `U2` (`C1850399` x2), `FL1` (`C5270481` x27), `ANT1` (`C17531353` x9), `Y1` (`C6455449` x2), `Q3` (`DMN2028UFU-13` `C17388236`), `M1` (`C20107647` x2) ; `U4` (`C5588142` stk 162). Délai appro : ~4-7 jours avant lancement commande PCBA. |
-| **Carrures 316L & Bases Résine** | **x4** SLM 316L (`3D/carrure_fabrication.SLDPRT`) + Résine SLA (`Base` + cale O4) | 🚚 **Carrures x4 payées & commandées (19 Nov)** | En attente de livraison SLM 316L ; à réception : alésage tour + perçage + **chanfrein 45°** + taraudage 316L. Côté `Base` SLA : finaliser `P0-MECA-6/7`, `P1-MECA-9/10` avant envoi. |
+| **Carrures 316L & Bases Résine** | **x4** SLM 316L (`3D/carrure_fabrication.SLDPRT`) + Résine SLA (`Base` + cale O4) | 🚚 **Carrures x4 en transit ; Base SLA à commander** | Carrures SLM en transit (`#W2026111717260831`) ; reprendre clipsage/O-ring sur `Base.SLDPRT` (+ commander **joint torique plus petit**) puis lancer la commande SLA dès mesure des carrures. |
 
 ---
 
