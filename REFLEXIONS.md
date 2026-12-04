@@ -92,10 +92,10 @@
 
 ### Capteur Thermique & Interface Peau (TMP117)
 - [x] **Fabrication du Disque Thermique (`Pont_thermique.SLDPRT` — Commandé `01 Déc 2026`)** :
-  - Pièce cylindrique traversante (`Ø 3,90 mm × ép. 0,8 mm` pour lamage `0,70 mm` / alésage `Ø 4,10 mm` → dépassement peau `+0,10 mm`).
-  - Matériau & procédé : **Inox `304` découpe laser JLCCNC** (*As-Fabricated*, ébavurage léger papier fin `800–1200` avant collage étanche dans `Base.SLDPRT`).
-- [ ] **Pad Élastomère Thermique & Taux de compression** :
-  - **Échantillon gratuit Würth `WE-TGF` `2,0 mm` demandé (`01 Déc 2026`)** pour le jeu CAO `1,38 mm` (`Ø 2,8 mm`) → **31 % d'écrasement nominal** (cible idéale **20–30 %**).
+  - Pièce cylindrique traversante (`Ø 4,00 mm × ép. 0,8 mm` pour lamage `0,70 mm` / alésage `Ø 4,10 mm` → dépassement peau `+0,10 mm`).
+  - Matériau & procédé : **Inox `304` découpe laser JLCCNC** (`SMS2612013002766`, réponse envoyée à Nelson le `03 Déc` pour annuler *standard hardware*, *As-Fabricated*, ébavurage léger papier fin `800–1200` avant collage étanche dans `Base.SLDPRT`).
+- [x] **Pad Élastomère Thermique & Taux de compression** :
+  - **Échantillon Würth `WE-TGF` `2,0 mm` reçu (`03 Déc 2026`)** pour le jeu CAO `1,38 mm` (`Ø 2,8 mm`) → **31 % d'écrasement nominal** (cible idéale **20–30 %**).
   - *Rappel mécanique :* en dessous de 10 %, la résistance thermique de contact augmente ; au-dessus de 40 %, la contrainte mécanique excessive risque de fissurer le PCB ou d'arracher les soudures du boîtier DFN du TMP117.
 
 ### Base Inférieure en Résine
