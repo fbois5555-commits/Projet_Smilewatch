@@ -102,19 +102,8 @@ int main(void)
   while (1)
   {
     SmileWatch_LoopTask(HAL_GetTick());
-    if (!SmileWatch_NeedsFastTick())
-    {
-      /* True STM32WB55 STOP2 deep sleep between RTC/EXTI wakeups (~2 uA) */
-      HAL_SuspendTick();
-      HAL_PWREx_EnterSTOP2Mode(PWR_STOPENTRY_WFI);
-      SystemClock_Config();
-      HAL_ResumeTick();
-    }
-    else
-    {
-      /* Fast-polling sleep while OLED / Sport / HRR60 / SOS is active */
-      __WFI();
-    }
+    /* Bench test mode: keep CPU awake (STOP2 disabled) */
+    __WFI();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -286,8 +275,8 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
-  /* Push-button inputs on GPIOC: PC5 (2h Top S2) & PC4 (4h Bottom S1) */
-  GPIO_InitStruct.Pin   = BTN_TOP_2H_Pin | BTN_BOT_4H_Pin;
+  /* Push-button input on GPIOC: PC5 (2h Top S2) */
+  GPIO_InitStruct.Pin   = BTN_TOP_2H_Pin;
   GPIO_InitStruct.Mode  = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull  = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
@@ -298,8 +287,8 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull  = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /* HR interrupt (PB6) & BQ24040 ~CHG status (PB2, active low) on GPIOB */
-  GPIO_InitStruct.Pin   = HR_INT_Pin | BQ_CHG_Pin;
+  /* S1 button (PB1), HR interrupt (PB6) & BQ24040 ~CHG status (PB2, active low) on GPIOB */
+  GPIO_InitStruct.Pin   = BTN_BOT_4H_Pin | HR_INT_Pin | BQ_CHG_Pin;
   GPIO_InitStruct.Mode  = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull  = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);

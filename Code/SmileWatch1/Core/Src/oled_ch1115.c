@@ -136,13 +136,13 @@ void OLED_Init(I2C_HandleTypeDef *hi2c)
         0xB0U,       /* Page address = 0 */
         0x81U, 0x80U,/* Contrast control (default 0x80) */
         0x82U, 0x00U,/* IREF resistor ratio */
-        0xA1U,       /* Segment remap (A0/A1) */
+        0xA0U,       /* Segment remap (A0/A1) - flipped 180 deg */
         0xA2U,       /* Normal display */
         0xA4U,       /* Entire display ON from RAM */
         0xA6U,       /* Normal (non-inverted) display */
         0xA8U, 0x2FU,/* Multiplex ratio = 48 - 1 (0x2F) */
-        0xC8U,       /* COM output scan direction (C0/C8) */
-        0xD3U, 0x08U,/* Display offset */
+        0xC0U,       /* COM output scan direction (C0/C8) - flipped 180 deg */
+        0xD3U, 0x38U,/* Display offset (-8 rows = 56 mod 64 for C0 scan) */
         0xD5U, 0xF0U,/* Oscillator frequency & divide ratio */
         0xD9U, 0x22U,/* Pre-charge period */
         0xDAU, 0x12U,/* COM pins hardware configuration */
@@ -154,6 +154,17 @@ void OLED_Init(I2C_HandleTypeDef *hi2c)
 
     for (uint32_t i = 0U; i < sizeof(init_cmds); i++) {
         OLED_WriteCmd(hi2c, init_cmds[i]);
+    }
+
+    /* Clear full 128x64 CH1115 GDDRAM to avoid uninitialized checkerboard margins */
+    uint8_t zero_row[129];
+    zero_row[0] = 0x40U;
+    memset(&zero_row[1], 0, 128U);
+    for (uint8_t page = 0U; page < 8U; page++) {
+        OLED_WriteCmd(hi2c, (uint8_t)(0xB0U | page));
+        OLED_WriteCmd(hi2c, 0x00U);
+        OLED_WriteCmd(hi2c, 0x10U);
+        (void)HAL_I2C_Master_Transmit(hi2c, OLED_I2C_ADDR, zero_row, sizeof(zero_row), 20U);
     }
 
     OLED_Clear();

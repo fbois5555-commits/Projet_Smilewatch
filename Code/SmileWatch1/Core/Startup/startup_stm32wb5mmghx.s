@@ -219,6 +219,8 @@ g_pfnVectors:
   .word DMA2_Channel6_IRQHandler
   .word DMA2_Channel7_IRQHandler
   .word DMAMUX1_OVR_IRQHandler
+  .word 0               /* 0x13C: TAG_OTA_START */
+  .word __ota_end_tag   /* 0x140: TAG_OTA_END */
 
   .size g_pfnVectors, .-g_pfnVectors
 

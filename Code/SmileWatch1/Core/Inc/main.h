@@ -62,11 +62,11 @@ void Error_Handler(void);
 /* ============================================================================
  * SmileWatch V2 Hardware Pinout (STM32WB55VGYx WLCSP-100 on Carte_V2.kicad_pcb)
  * ==========================================================================*/
-/* Push-Buttons: S2 (Top 2h = PC5, ball H5) & S1 (Bottom 4h = PC4, ball G4) */
+/* Push-Buttons on Carte_V2: S2 (Top 2h = PC5, ball H5) & S1 (Bottom 4h = PB1, ball H1) */
 #define BTN_TOP_2H_Pin          GPIO_PIN_5
 #define BTN_TOP_2H_GPIO_Port    GPIOC
-#define BTN_BOT_4H_Pin          GPIO_PIN_4
-#define BTN_BOT_4H_GPIO_Port    GPIOC
+#define BTN_BOT_4H_Pin          GPIO_PIN_1
+#define BTN_BOT_4H_GPIO_Port    GPIOB
 
 /* Miyota 2035 Stepping Coil: TP6 H+ (PA7, ball H6) & TP7 H- (PB5, ball D6) */
 #define MIYOTA_HP_Pin           GPIO_PIN_7

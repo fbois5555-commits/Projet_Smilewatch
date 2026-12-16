@@ -545,3 +545,29 @@ La carte fille capteurs (`Kicad/Carte_V2/Carte_Capteur_V2/Carte_Capteur_V1.kicad
    - 🎯 **Impression 3D Résine SLA** : Lancer la fabrication de `Base.SLDPRT` (résine haute précision étanche) et de la cale de posage O4.
    - 🔍 **Contrôles visuels en coupe** : Valider l'écrasement radial du joint torique et le dégagement des 10 broches Samtec.
 3. **Firmware (Phase ultérieure)** : Créer le projet STM32CubeIDE sur **`STM32WB55VGYx` (WLCSP-100)** pendant la fabrication des cartes.
+
+---
+
+## 🧪 14. Journal des Premiers Tests Hardware & BLE OTA — 15 Décembre 2026
+
+Session de mise sous tension et bring-up de **`Carte_V2`** (sans `Carte_Capteur` ni batterie `LIR3048` en place) :
+
+- [x] **Alimentation & Protection (`Alimentation_sch.kicad_sch`)** :
+  - Confirmé que `TP4`/`TP5` (`+ Debug 5V`) sont en amont du chargeur `BQ24040` (sans batterie, le chargeur oscille en fin de charge).
+  - Alimentation de labo validée à **3,8 V** sur **`BT1` (`+3V8`) / `TP5` (`GND`)** (ou **`TP8` `GNDPWR`** après réveil de `U4`/`Q3` `AP9101C`/`FS8205A`) ; régulateurs `+3V3` (`3,26 V` mesuré sur `J1.1`) et `+1V8` OK, conso ~`10 mA` écran allumé.
+- [x] **Horloges, CPU2 & Stack BLE (`STM32WB55VGYx`)** :
+  - Quartz **`Y1` (32 MHz HSE)** et **`Y2` (32,768 kHz LSE)** validés matériellement (`HSERDY=1`, `LSERDY=1`).
+  - Mise à jour **FUS v2.1.0** puis installation de **`stm32wb5x_BLE_Stack_full_fw.bin` v1.23.0** à `0x080D0000` (`SFSA=0xD0`, `SBRV=0x34000`).
+- [x] **Bootloader & Flashage Bluetooth OTA depuis PC (`100 % fonctionnel`)** :
+  - Bootloader **`Code/BLE_Ota_SmileWatch`** compilé et flashé en `0x08000000` (sans BSP Nucleo, avec `SHCI_C2_FUS_StartWs()`, `+6 dBm`, `Delete_Sectors()` corrigé au démarrage à froid).
+  - Script PC **`Code/flash_ble_ota.py`** (`bleak` 3.1.0) validé : **`STM_OTA` (`00:80:E1:26:D8:CD`)** détecté à **`-56 dBm`** (~50 cm), transfert complet de `69 512` octets en **19 s** (`MTU=251`).
+  - **`SmileWatch1`** décalé en **`0x08007000`** (`VECT_TAB_OFFSET=0x7000`, tag magique `0x94448A29` en fin de binaire pointé par `0x08007140`), avec bascule OTA logicielle par **appui long (~6–8 s) sur `S1` ou `S2`** (`NVIC_SystemReset()` vers `STM_OTA`).
+- [x] **Écran OLED `CH1115`, Mouvement Miyota & Boutons V2** :
+  - Broches boutons V2 corrigées dans `main.h` / `main.c` : **`S1` = `PB1`**, **`S2` = `PC5`**.
+  - Écran OLED `QG-8848TSWYG02` validé : orienté à l'endroit (`0xA0`/`0xC0`), centré horizontalement (`OLED_COL_OFFSET = 0U`), effacement complet GDDRAM 128×64 dans `OLED_Init()`, et décalage vertical ajusté (`0xD3 = 0x38`).
+  - Mouvement Miyota 2035 fonctionnel au démarrage.
+  - *(Mode test actif temporairement : `STOP2` et extinction automatique OLED désactivés dans `main.c` / `smilewatch_ui.c` pour les essais sur banc).*
+- [ ] **Prochaines étapes firmware à la reprise :**
+  - Réactiver `STOP2` + timeout OLED une fois les tests visuels terminés.
+  - Brancher et valider **`Carte_Capteur`** (`MAX30101` + boost `TPS61023` + `TMP117` sur `J2`).
+  - Activer `STM32_WPAN` dans `SmileWatch1.ioc` (services BLE CTS/HRS/HTS/BAS + commande OTA).

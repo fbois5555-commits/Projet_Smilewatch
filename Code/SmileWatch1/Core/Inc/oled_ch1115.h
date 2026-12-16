@@ -25,7 +25,7 @@ extern "C" {
 #define OLED_VRAM_SIZE          (OLED_WIDTH * OLED_PAGES) /* 528 bytes */
 
 /* CH1115 column offset to center 88 columns inside 128-column internal RAM */
-#define OLED_COL_OFFSET         20U
+#define OLED_COL_OFFSET         0U
 #define OLED_I2C_ADDR_7B        0x3CU
 #define OLED_I2C_ADDR           (OLED_I2C_ADDR_7B << 1U)
 

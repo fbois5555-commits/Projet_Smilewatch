@@ -129,7 +129,7 @@
 /*!< Uncomment the following line if you need to relocate CPU1 CM4 and/or CPU2
      CM0+ vector table anywhere in Sram or Flash. Else vector table will be kept
      at address 0x00 which correspond to automatic remap of boot address selected */
-/* #define USER_VECT_TAB_ADDRESS */
+#define USER_VECT_TAB_ADDRESS
 #if defined(USER_VECT_TAB_ADDRESS)
 /*!< Uncomment this line for user vector table remap in Sram else user remap
      will be done in Flash. */
@@ -146,7 +146,7 @@
 #define VECT_TAB_BASE_ADDRESS   FLASH_BASE      /*!< Vector Table base address field.
                                                      This value must be a multiple of 0x200. */
 #if !defined(VECT_TAB_OFFSET)
-#define VECT_TAB_OFFSET         0x00000000U     /*!< Vector Table offset field.
+#define VECT_TAB_OFFSET         0x00007000U     /*!< Vector Table offset field.
                                                      This value must be a multiple of 0x200. */
 #endif /* VECT_TAB_OFFSET */
 

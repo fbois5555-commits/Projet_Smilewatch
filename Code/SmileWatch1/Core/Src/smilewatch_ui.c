@@ -545,133 +545,6 @@ void SmileWatch_SubmitSportFeedback(int8_t rep_delta, int8_t corrected_sport, ui
     s_state.hw_flash_ok = FlashStorage_Save(&s_state, &s_miyota);
 }
 
-void SmileWatch_AutoDetectSport(uint16_t imu_energy_mg,
-                                uint16_t imu_gyro_dps,
-                                uint16_t spm,
-                                uint32_t now_ms)
-{
-    (void)now_ms;
-    uint8_t cls = 0U; /* 0=REPOS, 1=MARCHE, 2=COURSE, 3=MUSCU, 4=VELO, 5=NAGE */
-
-    if ((imu_energy_mg < 160U) && (spm < 40U)) {
-        cls = 0U;
-    } else if ((imu_energy_mg < 260U) && (imu_gyro_dps < 60U) &&
-               (s_state.heart_bpm >= 112U) && (spm < 50U)) {
-        cls = 4U; /* VELO */
-    } else if ((imu_gyro_dps >= 135U) && (imu_energy_mg >= 300U) && (spm < 75U)) {
-        cls = 5U; /* NAGE */
-    } else if ((imu_gyro_dps >= 85U) && (imu_energy_mg >= 240U) && (spm < 70U)) {
-        cls = 3U; /* MUSCU */
-    } else if ((imu_energy_mg >= 420U) || (spm >= 135U)) {
-        cls = 2U; /* COURSE */
-    } else if ((spm >= 50U) || (imu_energy_mg >= 160U)) {
-        cls = 1U; /* MARCHE */
-    }
-
-    s_state.detected_activity = cls;
-    if (!s_state.auto_sport_enabled) {
-        return;
-    }
-
-    if (cls == 2U) {
-        s_state.sport_type   = 1U; /* COURSE */
-        s_state.sport_active = true;
-    } else if (cls == 3U) {
-        s_state.sport_type   = 0U; /* MUSCU */
-        s_state.sport_active = true;
-    } else if (cls == 4U) {
-        s_state.sport_type   = 3U; /* VELO */
-        s_state.sport_active = true;
-    } else if (cls == 5U) {
-        s_state.sport_type   = 2U; /* NAGE25M */
-        s_state.sport_active = true;
-    }
-}
-
-static bool SmileWatch_IsNightQuiet(void)
-{
-    return s_state.night_mode_enabled;
-}
-
-void SmileWatch_StartTriathlon(uint32_t now_ms)
-{
-    s_state.tri_active    = true;
-    s_state.tri_stage     = 0U; /* NAGE */
-    s_state.tri_total_sec = 0U;
-    s_state.sport_type    = 2U; /* NAGE25M */
-    s_state.sport_active  = true;
-    s_state.sport_sec     = 0U;
-    s_state.current_screen = SW_SCREEN_SPORT;
-    s_state.sub_view       = 1U;
-    s_state.display_awake  = true;
-    s_state.last_activity_ms = now_ms;
-    Sensors_PlayHaptic(s_hi2c, 14U);
-    SmileWatch_TriggerHaptic(now_ms, 120U);
-}
-
-void SmileWatch_NextTriathlonStage(uint32_t now_ms)
-{
-    if (!s_state.tri_active) {
-        SmileWatch_StartTriathlon(now_ms);
-        return;
-    }
-    if (s_state.tri_stage < 4U) {
-        s_state.tri_stage++;
-        if (s_state.tri_stage == 2U) s_state.sport_type = 3U;      /* VELO */
-        else if (s_state.tri_stage == 4U) s_state.sport_type = 1U; /* COURSE */
-        Sensors_PlayHaptic(s_hi2c, 16U);
-        SmileWatch_TriggerHaptic(now_ms, 90U);
-    } else {
-        s_state.tri_active   = false;
-        s_state.sport_active = false;
-        s_state.sport_sec    = s_state.tri_total_sec;
-        SmileWatch_SaveWorkoutSession();
-    }
-}
-
-void SmileWatch_TriggerSedentaryAlert(uint32_t now_ms)
-{
-    if (!s_state.sedentary_alert_enabled || SmileWatch_IsNightQuiet() || s_state.survival_mode) {
-        return;
-    }
-    s_state.sedentary_alert_active = true;
-    s_state.sedentary_min          = 0U;
-    s_state.last_activity_ms       = now_ms;
-    if (!s_state.display_awake) {
-        s_state.display_awake = true;
-        OLED_PowerOn();
-        OLED_Init(s_hi2c);
-    }
-    Sensors_PlayHaptic(s_hi2c, 1U);
-    SmileWatch_TriggerHaptic(now_ms, 20U);
-}
-
-void SmileWatch_ToggleTrackCalibration(uint16_t dist_m, uint32_t now_ms)
-{
-    (void)now_ms;
-    if (!s_state.track_calib_active) {
-        s_state.track_calib_active      = true;
-        s_state.track_calib_dist_m      = (dist_m >= 100U) ? dist_m : 400U;
-        s_state.track_calib_start_steps = s_state.steps_count;
-    } else {
-        s_state.track_calib_active = false;
-        uint32_t delta = (s_state.steps_count > s_state.track_calib_start_steps)
-                         ? (s_state.steps_count - s_state.track_calib_start_steps)
-                         : 0UL;
-        if (delta >= 50UL) {
-            uint32_t meas = ((uint32_t)s_state.track_calib_dist_m * 100UL) / delta;
-            if (meas < 55UL) meas = 55UL;
-            if (meas > 115UL) meas = 115UL;
-            s_state.stride_cm = (uint8_t)(((uint32_t)s_state.stride_cm * 60UL + meas * 40UL + 50UL) / 100UL);
-            s_state.calib_error_pct = 0;
-            if (s_state.mlc_confidence_pct <= 97U) {
-                s_state.mlc_confidence_pct = (uint8_t)(s_state.mlc_confidence_pct + 2U);
-            }
-            s_state.hw_flash_ok = FlashStorage_Save(&s_state, &s_miyota);
-        }
-    }
-}
-
 void SmileWatch_UpdatePowerEstimate(uint32_t now_ms)
 {
     (void)now_ms;
@@ -2743,6 +2616,16 @@ void SmileWatch_LoopTask(uint32_t now_ms)
     if (b2 && !s_btn2h_prev) { s_btn2h_down_ms = now_ms; s_btn2h_long_fired = false; }
     if (b4 && !s_btn4h_prev) { s_btn4h_down_ms = now_ms; s_btn4h_long_fired = false; }
 
+    if ((b2 && ((now_ms - s_btn2h_down_ms) >= 5000UL)) ||
+        (b4 && ((now_ms - s_btn4h_down_ms) >= 5000UL))) {
+        /* 5s hold on S2 (PC5) or S1 (PB1): reboot directly into BLE_Ota (STM_OTA) without cutting power */
+        *(volatile uint8_t *)(SRAM1_BASE + 0UL) = 0x01U; /* CFG_REBOOT_ON_BLE_OTA_APP */
+        *(volatile uint8_t *)(SRAM1_BASE + 1UL) = 0x07U; /* Sector 7 = 0x08007000 */
+        *(volatile uint8_t *)(SRAM1_BASE + 2UL) = 64U;   /* 256 KB app slot */
+        OLED_PowerOff();
+        NVIC_SystemReset();
+    }
+
     if (b2 && b4 && !s_btn2h_long_fired && !s_btn4h_long_fired) {
         if (((now_ms - s_btn2h_down_ms) >= 1000UL) && ((now_ms - s_btn4h_down_ms) >= 1000UL)) {
             s_btn2h_long_fired = true;
@@ -3131,6 +3014,7 @@ void SmileWatch_LoopTask(uint32_t now_ms)
 
     Miyota_Task(&s_miyota, now_ms);
 
+#if 0 /* Bench test mode: keep OLED awake continuously */
     if (s_state.display_awake && ((now_ms - s_state.last_activity_ms) >= SW_OLED_TIMEOUT_MS)) {
         s_state.display_awake = false;
         OLED_PowerOff();
@@ -3140,6 +3024,7 @@ void SmileWatch_LoopTask(uint32_t now_ms)
             HAL_GPIO_WritePin(HR_5V_EN_GPIO_Port, HR_5V_EN_Pin, GPIO_PIN_RESET);
         }
     }
+#endif
 
     if ((now_ms - s_last_render_ms) >= 100UL) {
         s_last_render_ms = now_ms;
