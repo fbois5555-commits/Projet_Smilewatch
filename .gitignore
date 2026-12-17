@@ -1,0 +1,11 @@
+# Build outputs
+**/Debug/
+**/Release/
+**/build/
+
+# Eclipse / STM32CubeIDE workspace metadata
+**/.metadata/
+
+# Python cache
+**/__pycache__/
+*.pyc

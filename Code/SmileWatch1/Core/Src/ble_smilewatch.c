@@ -5,12 +5,223 @@
   ******************************************************************************
   */
 
+#include "app_common.h"
 #include "ble_smilewatch.h"
+#include "flash_storage.h"
+#include "common_blesvc.h"
+#include "main.h"
 #include <string.h>
+
+static uint16_t s_svc_handle      = 0U;
+static uint16_t s_telem_handle    = 0U;
+static uint16_t s_time_handle     = 0U;
+static uint16_t s_cmd_handle      = 0U;
+static bool     s_ble_ready       = false;
+static bool     s_ble_connected   = false;
+static uint32_t s_last_notify_ms  = 0U;
+
+static void BLE_SmileWatch_PackTelemetry(uint8_t out[20])
+{
+    const SW_SystemState_t *st = SmileWatch_GetState();
+    memset(out, 0, 20U);
+    if (st == NULL) return;
+
+    uint32_t steps = st->steps_count;
+    out[0] = (uint8_t)(steps & 0xFFU);
+    out[1] = (uint8_t)((steps >> 8U) & 0xFFU);
+    out[2] = (uint8_t)((steps >> 16U) & 0xFFU);
+    out[3] = (uint8_t)((steps >> 24U) & 0xFFU);
+
+    out[4] = (uint8_t)(st->battery_mv & 0xFFU);
+    out[5] = (uint8_t)((st->battery_mv >> 8U) & 0xFFU);
+    out[6] = st->battery_pct;
+    out[7] = st->heart_bpm;
+    out[8] = st->spo2_pct;
+
+    uint16_t t_raw = (uint16_t)st->temp_deci_c;
+    out[9]  = (uint8_t)(t_raw & 0xFFU);
+    out[10] = (uint8_t)((t_raw >> 8U) & 0xFFU);
+
+    out[11] = (uint8_t)(st->ambient_lux & 0xFFU);
+    out[12] = (uint8_t)((st->ambient_lux >> 8U) & 0xFFU);
+
+    uint8_t hw = 0U;
+    if (st->hw_imu_ok)   hw |= (1U << 0);
+    if (st->hw_temp_ok)  hw |= (1U << 1);
+    if (st->hw_als_ok)   hw |= (1U << 2);
+    if (st->hw_hr_ok)    hw |= (1U << 3);
+    if (st->hw_drv_ok)   hw |= (1U << 4);
+    if (st->hw_flash_ok) hw |= (1U << 5);
+    out[13] = hw;
+
+    uint8_t cfg = 0U;
+    if (st->wrist_nav_enabled)       cfg |= (1U << 0);
+    if (st->fall_sos_enabled)        cfg |= (1U << 1);
+    if (st->smart_wake_enabled)      cfg |= (1U << 2);
+    if (st->night_mode_enabled)      cfg |= (1U << 3);
+    if (st->pill_hand_pause_enabled) cfg |= (1U << 4);
+    if (st->sedentary_alert_enabled) cfg |= (1U << 5);
+    if (st->cinema_mode_enabled)     cfg |= (1U << 6);
+    if (st->auto_brightness_enabled) cfg |= (1U << 7);
+    out[14] = cfg;
+
+    out[15] = (uint8_t)st->current_screen;
+    out[16] = st->hours;
+    out[17] = st->minutes;
+    out[18] = st->seconds;
+    out[19] = st->day;
+}
+
+static void BLE_SmileWatch_HandleCommand(const uint8_t *data, uint16_t len, uint32_t now_ms)
+{
+    SW_SystemState_t *st = SmileWatch_GetState();
+    Miyota_Handle_t  *mi = SmileWatch_GetMiyota();
+    if ((st == NULL) || (data == NULL) || (len < 1U)) return;
+
+    switch (data[0]) {
+        case 0x01U: /* Set config flags bitmask */
+            if (len >= 2U) {
+                uint8_t f = data[1];
+                st->wrist_nav_enabled       = ((f & (1U << 0)) != 0U);
+                st->fall_sos_enabled        = ((f & (1U << 1)) != 0U);
+                st->smart_wake_enabled      = ((f & (1U << 2)) != 0U);
+                st->night_mode_enabled      = ((f & (1U << 3)) != 0U);
+                st->pill_hand_pause_enabled = ((f & (1U << 4)) != 0U);
+                st->sedentary_alert_enabled = ((f & (1U << 5)) != 0U);
+                st->auto_brightness_enabled = ((f & (1U << 7)) != 0U);
+                SmileWatch_SetCinemaMode(((f & (1U << 6)) != 0U), 120U, now_ms);
+                if (mi != NULL) {
+                    st->hw_flash_ok = FlashStorage_Save(st, mi);
+                }
+                SmileWatch_RenderCurrentScreen();
+                s_last_notify_ms = 0U;
+            }
+            break;
+
+        case 0x02U: /* Trigger haptic pulse (ms) */
+        {
+            uint16_t ms = (len >= 2U && data[1] > 0U) ? (uint16_t)data[1] : 50U;
+            SmileWatch_TriggerHaptic(now_ms, ms);
+            break;
+        }
+
+        case 0x03U: /* Jump to screen */
+            if (len >= 2U && data[1] < (uint8_t)SW_SCREEN_COUNT) {
+                st->current_screen = (SW_ScreenId_t)data[1];
+                st->sub_view = 0U;
+                st->last_activity_ms = now_ms;
+                SmileWatch_RenderCurrentScreen();
+                s_last_notify_ms = 0U;
+            }
+            break;
+
+        case 0x04U: /* Enter STM_OTA bootloader */
+            SmileWatch_EnterOtaMode();
+            break;
+
+        case 0x05U: /* Reset step counter */
+            st->steps_count = 0UL;
+            st->steps_at_last_calib = 0UL;
+            SmileWatch_RenderCurrentScreen();
+            s_last_notify_ms = 0U;
+            break;
+
+        default:
+            break;
+    }
+}
+
+static SVCCTL_EvtAckStatus_t BLE_SmileWatch_EventHandler(void *pckt)
+{
+    hci_event_pckt *event_pckt = (hci_event_pckt *)(((hci_uart_pckt *)pckt)->data);
+    if (event_pckt->evt != HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE) {
+        return SVCCTL_EvtNotAck;
+    }
+
+    evt_blecore_aci *blecore_evt = (evt_blecore_aci *)event_pckt->data;
+    if (blecore_evt->ecode != ACI_GATT_ATTRIBUTE_MODIFIED_VSEVT_CODE) {
+        return SVCCTL_EvtNotAck;
+    }
+
+    aci_gatt_attribute_modified_event_rp0 *attr_mod =
+        (aci_gatt_attribute_modified_event_rp0 *)blecore_evt->data;
+
+    if (attr_mod->Attr_Handle == (uint16_t)(s_time_handle + 1U)) {
+        if (attr_mod->Attr_Data_Length >= 6U) {
+            const uint8_t *d = attr_mod->Attr_Data;
+            BLE_SmileWatch_OnCtsTimeUpdate(d[0], d[1], d[2], d[3], d[4], (int8_t)d[5]);
+        }
+        return SVCCTL_EvtAckFlowEnable;
+    }
+
+    if (attr_mod->Attr_Handle == (uint16_t)(s_cmd_handle + 1U)) {
+        BLE_SmileWatch_HandleCommand(attr_mod->Attr_Data, attr_mod->Attr_Data_Length, HAL_GetTick());
+        return SVCCTL_EvtAckFlowEnable;
+    }
+
+    return SVCCTL_EvtNotAck;
+}
 
 void BLE_SmileWatch_Init(void)
 {
-    /* Register 128-bit GATT service & characteristics in STM32_WPAN aci_gatt_add_service() */
+    const Service_UUID_t svc_uuid = {
+        .Service_UUID_128 = SW_BLE_SVC_UUID_BASE
+    };
+    const Char_UUID_t telem_uuid = {
+        .Char_UUID_128 = {0xFB,0x34,0x9B,0x5F,0x80,0x00,0x00,0x80,0x45,0x4C,0x01,0x00,0x31,0x57,0x4D,0x53}
+    };
+    const Char_UUID_t time_uuid = {
+        .Char_UUID_128 = {0xFB,0x34,0x9B,0x5F,0x80,0x00,0x00,0x80,0x45,0x4C,0x01,0x00,0x32,0x57,0x4D,0x53}
+    };
+    const Char_UUID_t cmd_uuid = {
+        .Char_UUID_128 = {0xFB,0x34,0x9B,0x5F,0x80,0x00,0x00,0x80,0x45,0x4C,0x01,0x00,0x33,0x57,0x4D,0x53}
+    };
+
+    SVCCTL_RegisterSvcHandler(BLE_SmileWatch_EventHandler);
+
+    if (aci_gatt_add_service(UUID_TYPE_128, &svc_uuid, PRIMARY_SERVICE, 12U, &s_svc_handle) != BLE_STATUS_SUCCESS) {
+        return;
+    }
+
+    (void)aci_gatt_add_char(s_svc_handle, UUID_TYPE_128, &telem_uuid, 20U,
+                            CHAR_PROP_READ | CHAR_PROP_NOTIFY,
+                            ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS,
+                            10U, 0U, &s_telem_handle);
+
+    (void)aci_gatt_add_char(s_svc_handle, UUID_TYPE_128, &time_uuid, 6U,
+                            CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP,
+                            ATTR_PERMISSION_NONE, GATT_NOTIFY_ATTRIBUTE_WRITE,
+                            10U, 1U, &s_time_handle);
+
+    (void)aci_gatt_add_char(s_svc_handle, UUID_TYPE_128, &cmd_uuid, 8U,
+                            CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP,
+                            ATTR_PERMISSION_NONE, GATT_NOTIFY_ATTRIBUTE_WRITE,
+                            10U, 1U, &s_cmd_handle);
+
+    uint8_t init_telem[20];
+    BLE_SmileWatch_PackTelemetry(init_telem);
+    (void)aci_gatt_update_char_value(s_svc_handle, s_telem_handle, 0U, 20U, init_telem);
+    s_ble_ready = true;
+}
+
+void BLE_SmileWatch_SetConnected(bool connected)
+{
+    s_ble_connected = connected;
+    SW_SystemState_t *st = SmileWatch_GetState();
+    if (st != NULL) {
+        st->ble_connected = connected;
+    }
+}
+
+void BLE_SmileWatch_Poll(uint32_t now_ms)
+{
+    if (!s_ble_ready) return;
+    if ((now_ms - s_last_notify_ms) < 500UL) return;
+    s_last_notify_ms = now_ms;
+
+    uint8_t pkt[20];
+    BLE_SmileWatch_PackTelemetry(pkt);
+    (void)aci_gatt_update_char_value(s_svc_handle, s_telem_handle, 0U, 20U, pkt);
 }
 
 void BLE_SmileWatch_OnCtsTimeUpdate(uint8_t hours, uint8_t minutes, uint8_t seconds,
@@ -25,6 +236,8 @@ void BLE_SmileWatch_OnCtsTimeUpdate(uint8_t hours, uint8_t minutes, uint8_t seco
     st->month             = (month >= 1U && month <= 12U) ? month : st->month;
     st->tz2_offset_half_h = tz_half_h;
     st->ble_connected     = true;
+    SmileWatch_RenderCurrentScreen();
+    s_last_notify_ms      = 0U;
 }
 
 void BLE_SmileWatch_OnConfigWrite(const uint8_t *data, uint16_t len, uint32_t now_ms)
@@ -34,11 +247,7 @@ void BLE_SmileWatch_OnConfigWrite(const uint8_t *data, uint16_t len, uint32_t no
     st->night_mode_enabled      = (data[0] != 0U);
     st->sedentary_alert_enabled = (data[1] != 0U);
     st->look_to_wake_enabled    = (data[2] != 0U);
-    if (data[3] != 0U) {
-        SmileWatch_SetCinemaMode(true, 120U, now_ms);
-    } else {
-        SmileWatch_SetCinemaMode(false, 0U, now_ms);
-    }
+    SmileWatch_SetCinemaMode((data[3] != 0U), 120U, now_ms);
 }
 
 void BLE_SmileWatch_OnSyncAck(void)

@@ -21,6 +21,8 @@ DEFAULT_OFFSET     = 0x007000  # 0x08007000
 
 async def flash_ota(bin_path: Path, target_name: str = "STM_OTA", offset: int = DEFAULT_OFFSET):
     data = bin_path.read_bytes()
+    if len(data) % 8 != 0:
+        data += b"\xFF" * (8 - (len(data) % 8))
     print(f"Firmware: {bin_path} ({len(data)} bytes)")
     print(f"Scanning for BLE device '{target_name}'...")
 
@@ -60,17 +62,22 @@ async def flash_ota(bin_path: Path, target_name: str = "STM_OTA", offset: int = 
             if (i // chunk_size) % 25 == 0 or sent == total:
                 pct = (sent * 100) // total
                 print(f"\rProgress: {sent}/{total} bytes ({pct}%)", end="", flush=True)
-            await asyncio.sleep(0.015)
+            await asyncio.sleep(0.035)
 
         print("\nFinalizing upload...")
-        await asyncio.sleep(0.2)
+        await asyncio.sleep(0.3)
         await client.write_gatt_char(OTA_BASE_ADDR_UUID, bytes([CMD_UPLOAD_DONE, 0x00, 0x00, 0x00]), response=False)
 
         try:
             await asyncio.wait_for(reboot_confirmed.wait(), timeout=5.0)
             print("OTA reboot confirmed! Watch is booting the new firmware.")
         except asyncio.TimeoutError:
-            print("Upload sent (no confirmation indication received before disconnect, which is normal if it rebooted immediately).")
+            await client.write_gatt_char(OTA_BASE_ADDR_UUID, bytes([CMD_UPLOAD_DONE, 0x00, 0x00, 0x00]), response=False)
+            try:
+                await asyncio.wait_for(reboot_confirmed.wait(), timeout=5.0)
+                print("OTA reboot confirmed! Watch is booting the new firmware.")
+            except asyncio.TimeoutError:
+                print("Upload sent (no confirmation indication received before disconnect).")
 
 
 def main():

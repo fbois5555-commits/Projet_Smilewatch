@@ -95,7 +95,7 @@ void Sensors_Init(I2C_HandleTypeDef *hi2c, SW_SensorPresence_t *presence)
     HAL_GPIO_WritePin(TCA_EN_GPIO_Port, TCA_EN_Pin, GPIO_PIN_SET);
 
     if (hi2c != NULL) {
-        if (HAL_I2C_IsDeviceReady(hi2c, LSM6DSOX_ADDR, 2U, 20U) == HAL_OK) {
+        if (HAL_I2C_IsDeviceReady(hi2c, LSM6DSOX_ADDR, 1U, 3U) == HAL_OK) {
             s_pres.imu_ok = true;
             /* BDU=1 + Auto-Increment, 52Hz +-4g Accel, 52Hz 500dps Gyro */
             (void)Sensors_WriteReg(hi2c, LSM6DSOX_ADDR, LSM6_REG_CTRL3_C, 0x44U);
@@ -103,19 +103,19 @@ void Sensors_Init(I2C_HandleTypeDef *hi2c, SW_SensorPresence_t *presence)
             (void)Sensors_WriteReg(hi2c, LSM6DSOX_ADDR, LSM6_REG_CTRL2_G, 0x34U);
         }
 
-        if (HAL_I2C_IsDeviceReady(hi2c, TMP117_ADDR, 2U, 20U) == HAL_OK) {
+        if (HAL_I2C_IsDeviceReady(hi2c, TMP117_ADDR, 1U, 3U) == HAL_OK) {
             s_pres.temp_ok = true;
             uint8_t cfg[2] = {0x02U, 0x20U};
             (void)HAL_I2C_Mem_Write(hi2c, TMP117_ADDR, TMP117_REG_CONFIG, I2C_MEMADD_SIZE_8BIT, cfg, 2U, 15U);
         }
 
-        if (HAL_I2C_IsDeviceReady(hi2c, VEML6030_ADDR, 2U, 20U) == HAL_OK) {
+        if (HAL_I2C_IsDeviceReady(hi2c, VEML6030_ADDR, 1U, 3U) == HAL_OK) {
             s_pres.als_ok = true;
             uint8_t conf[2] = {0x00U, 0x00U};
             (void)HAL_I2C_Mem_Write(hi2c, VEML6030_ADDR, VEML6030_REG_CONF, I2C_MEMADD_SIZE_8BIT, conf, 2U, 15U);
         }
 
-        if (HAL_I2C_IsDeviceReady(hi2c, MAX30101_ADDR, 2U, 20U) == HAL_OK) {
+        if (HAL_I2C_IsDeviceReady(hi2c, MAX30101_ADDR, 1U, 3U) == HAL_OK) {
             s_pres.hr_ok = true;
             (void)Sensors_WriteReg(hi2c, MAX30101_ADDR, MAX30101_REG_MODE_CFG, 0x03U);
             (void)Sensors_WriteReg(hi2c, MAX30101_ADDR, MAX30101_REG_SPO2_CFG, 0x27U);
@@ -123,7 +123,7 @@ void Sensors_Init(I2C_HandleTypeDef *hi2c, SW_SensorPresence_t *presence)
             (void)Sensors_WriteReg(hi2c, MAX30101_ADDR, MAX30101_REG_LED2_PA, 0x24U);
         }
 
-        if (HAL_I2C_IsDeviceReady(hi2c, DRV2605L_ADDR, 2U, 20U) == HAL_OK) {
+        if (HAL_I2C_IsDeviceReady(hi2c, DRV2605L_ADDR, 1U, 3U) == HAL_OK) {
             s_pres.drv_ok = true;
             (void)Sensors_WriteReg(hi2c, DRV2605L_ADDR, DRV2605_REG_MODE, 0x00U);
             (void)Sensors_WriteReg(hi2c, DRV2605L_ADDR, DRV2605_REG_LIB, 0x01U);

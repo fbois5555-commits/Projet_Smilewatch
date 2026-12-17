@@ -8,6 +8,7 @@
   */
 
 #include "smilewatch_ui.h"
+#include "ble_smilewatch.h"
 #include "sensors_driver.h"
 #include "flash_storage.h"
 #include <stdio.h>
@@ -42,6 +43,8 @@ static const uint8_t k_ppg_wave[22] = {
 };
 
 /* 24h Heart Rate History (44 points for 88 px width) */
+static uint8_t s_cfg_sel = 0U;
+
 static const uint8_t k_hr_24h_history[44] = {
     54, 52, 51, 50, 49, 48, 50, 52, 56, 62, 74, 82, 88, 95, 86, 78,
     72, 70, 75, 84, 92, 118, 126, 110, 96, 85, 80, 76, 74, 78, 85, 92,
@@ -167,10 +170,20 @@ static const char * const k_sport_short[19] = {
     "PADE", "GOLF", "SKI ", "COLL"
 };
 
-static void SmileWatch_TriggerHaptic(uint32_t now_ms, uint32_t duration_ms)
+void SmileWatch_TriggerHaptic(uint32_t now_ms, uint16_t duration_ms)
 {
     HAL_GPIO_WritePin(DRV_EN_GPIO_Port, DRV_EN_Pin, GPIO_PIN_SET);
-    s_state.haptic_until_ms = now_ms + duration_ms;
+    s_state.haptic_until_ms = now_ms + (uint32_t)duration_ms;
+}
+
+void SmileWatch_EnterOtaMode(void)
+{
+    /* Reboot directly into BLE_Ota (STM_OTA) without cutting power */
+    *(volatile uint8_t *)(SRAM1_BASE + 0UL) = 0x01U; /* CFG_REBOOT_ON_BLE_OTA_APP */
+    *(volatile uint8_t *)(SRAM1_BASE + 1UL) = 0x07U; /* Sector 7 = 0x08007000 */
+    *(volatile uint8_t *)(SRAM1_BASE + 2UL) = 64U;   /* 256 KB app slot */
+    OLED_PowerOff();
+    NVIC_SystemReset();
 }
 
 static void SmileWatch_UpdateSplit6h(void)
@@ -626,9 +639,10 @@ static void SmileWatch_SyncMiyotaWithPillPause(void)
 void SmileWatch_DrawHeader(const char *title, uint8_t sub_idx)
 {
     if (s_state.split_6h) {
-        char short_t[5];
+        char short_t[10];
         if (s_state.pill_hand_paused) {
-            (void)snprintf(short_t, sizeof(short_t), "%02u%02u", s_state.hours, s_state.minutes);
+            (void)snprintf(short_t, sizeof(short_t), "%02u%02u",
+                           (unsigned)(s_state.hours % 100U), (unsigned)(s_state.minutes % 100U));
         } else {
             strncpy(short_t, title, 4U);
             short_t[4] = '\0';
@@ -1031,9 +1045,9 @@ static void Render_ScreenActivity(void)
         }
 
         if (dist_hm >= 100UL) {
-            (void)snprintf(buf, sizeof(buf), "%lu.%uK", (unsigned long)(dist_hm / 10UL), (unsigned long)(dist_hm % 10UL));
+            (void)snprintf(buf, sizeof(buf), "%lu.%luK", (unsigned long)(dist_hm / 10UL), (unsigned long)(dist_hm % 10UL));
         } else {
-            (void)snprintf(buf, sizeof(buf), "%lu.%uKM", (unsigned long)(dist_hm / 10UL), (unsigned long)(dist_hm % 10UL));
+            (void)snprintf(buf, sizeof(buf), "%lu.%luKM", (unsigned long)(dist_hm / 10UL), (unsigned long)(dist_hm % 10UL));
         }
         OLED_DrawStr(52, 13, buf, 1, 1);
         if (kcal >= 1000UL) {
@@ -1067,14 +1081,14 @@ static void Render_ScreenActivity(void)
         if (dist_hm >= 100UL) {
             (void)snprintf(buf, sizeof(buf), "%luKM %luKC", (unsigned long)(dist_hm / 10UL), (unsigned long)kcal);
         } else {
-            (void)snprintf(buf, sizeof(buf), "%lu.%uKM %luKC",
+            (void)snprintf(buf, sizeof(buf), "%lu.%luKM %luKC",
                            (unsigned long)(dist_hm / 10UL),
                            (unsigned long)(dist_hm % 10UL),
                            (unsigned long)kcal);
         }
         OLED_DrawStr(11, 37, buf, 1, 1);
     } else if (s_state.sub_view == 1U) {
-        (void)snprintf(buf, sizeof(buf), "DIST: %lu.%uKM", (unsigned long)(dist_hm / 10UL), (unsigned long)(dist_hm % 10UL));
+        (void)snprintf(buf, sizeof(buf), "DIST: %lu.%luKM", (unsigned long)(dist_hm / 10UL), (unsigned long)(dist_hm % 10UL));
         OLED_DrawStr(5, 12, buf, 1, 1);
         (void)snprintf(buf, sizeof(buf), "ENERG:%lu KC", (unsigned long)kcal);
         OLED_DrawStr(4, 21, buf, 1, 1);
@@ -1697,6 +1711,12 @@ static void Render_ScreenConfig(void)
     }
 
     if (s_state.sub_view == 0U) {
+        static const char *const k_cfg_names[6] = {"NV", "SO", "DX", "NU", "AG", "SD"};
+        static const int16_t k_cfg_y[3] = {12, 21, 29};
+        uint8_t sel = (s_cfg_sel < 6U) ? s_cfg_sel : 0U;
+        int16_t cx = ((sel % 2U) != 0U) ? 37 : 1;
+        int16_t cy = k_cfg_y[sel / 2U];
+
         (void)snprintf(buf, sizeof(buf), "NV:%s SO:%s",
                        s_state.wrist_nav_enabled ? "ON" : "OF",
                        s_state.fall_sos_enabled ? "ON" : "OF");
@@ -1709,7 +1729,9 @@ static void Render_ScreenConfig(void)
                        s_state.pill_hand_pause_enabled ? "ON" : "OF",
                        s_state.sedentary_alert_enabled ? "ON" : "OF");
         OLED_DrawStr(4, 29, buf, 1, 1);
-        OLED_DrawStr(11, 37, "4HL:NUIT ON", 1, 1);
+        OLED_FillRect(cx, cy + 1, 2, 5, 1);
+        (void)snprintf(buf, sizeof(buf), "4HL:CHG %s", k_cfg_names[sel]);
+        OLED_DrawStr(11, 37, buf, 1, 1);
     } else if (s_state.sub_view == 1U) {
         if (s_state.history_count == 0U) {
             OLED_DrawStr(14, 18, "AUCUNE", 2, 1);
@@ -1814,12 +1836,6 @@ void SmileWatch_RenderCurrentScreen(void)
         default:                 Render_ScreenHome();     break;
     }
 
-    if (s_state.menu_anim_ticks == 2U) {
-        OLED_FillRect(0, 0, 88, 3, 1);
-    } else if (s_state.menu_anim_ticks == 1U) {
-        OLED_DrawLine(0, 0, 0, 47, 1);
-    }
-
     OLED_Flush(s_hi2c);
     s_state.oled_lit_pixels = OLED_CountLitPixels();
 }
@@ -1834,7 +1850,7 @@ void SmileWatch_Init(I2C_HandleTypeDef *hi2c)
     s_state.seconds          = 30U;
     s_state.day              = 18U;
     s_state.month            = 11U;
-    strncpy(s_state.weekday_str, "MER", sizeof(s_state.weekday_str) - 1U);
+    memcpy(s_state.weekday_str, "MER", 4U);
 
     s_state.battery_pct      = 84U;
     s_state.battery_mv       = 4020U;
@@ -2334,7 +2350,6 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
     if (s_state.wake_summary_active && (s_state.current_screen == SW_SCREEN_HOME) &&
         ((evt == SW_BTN_EVT_4H_SHORT) || (evt == SW_BTN_EVT_4H_LONG))) {
         s_state.wake_summary_active = false;
-        SmileWatch_TriggerHaptic(now_ms, 20U);
         SmileWatch_RenderCurrentScreen();
         return;
     }
@@ -2350,7 +2365,6 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
         SmileWatch_SyncMiyotaWithPillPause();
         OLED_PowerOn();
         OLED_Init(s_hi2c);
-        SmileWatch_TriggerHaptic(now_ms, 35U);
         SmileWatch_RenderCurrentScreen();
         return;
     }
@@ -2359,29 +2373,38 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
         case SW_BTN_EVT_2H_SHORT:
             s_state.current_screen = (SW_ScreenId_t)((s_state.current_screen + 1U) % SW_SCREEN_COUNT);
             s_state.sub_view = 0U;
-            s_state.menu_anim_ticks = 2U;
-            SmileWatch_TriggerHaptic(now_ms, 25U);
+            s_cfg_sel = 0U;
+            s_state.menu_anim_ticks = 0U;
             break;
 
         case SW_BTN_EVT_2H_LONG:
             if (s_state.current_screen != SW_SCREEN_HOME) {
                 s_state.current_screen = SW_SCREEN_HOME;
                 s_state.sub_view = 0U;
+                s_cfg_sel = 0U;
             } else {
                 s_state.display_awake = false;
                 OLED_PowerOff();
                 SmileWatch_SyncMiyotaWithPillPause();
             }
-            SmileWatch_TriggerHaptic(now_ms, 60U);
             break;
 
         case SW_BTN_EVT_4H_SHORT:
-            s_state.sub_view = (uint8_t)((s_state.sub_view + 1U) % 3U);
-            SmileWatch_TriggerHaptic(now_ms, 20U);
+            if ((s_state.current_screen == SW_SCREEN_CONFIG) && (s_state.sub_view == 0U)) {
+                s_cfg_sel++;
+                if (s_cfg_sel >= 6U) {
+                    s_cfg_sel = 0U;
+                    s_state.sub_view = 1U;
+                }
+            } else {
+                s_state.sub_view = (uint8_t)((s_state.sub_view + 1U) % 3U);
+                if ((s_state.current_screen == SW_SCREEN_CONFIG) && (s_state.sub_view == 0U)) {
+                    s_cfg_sel = 0U;
+                }
+            }
             break;
 
         case SW_BTN_EVT_4H_LONG:
-            SmileWatch_TriggerHaptic(now_ms, 80U);
             switch (s_state.current_screen) {
                 case SW_SCREEN_HOME:
                     s_state.split_6h_mode = (uint8_t)((s_state.split_6h_mode + 1U) % 3U);
@@ -2483,7 +2506,15 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
                     break;
                 case SW_SCREEN_CONFIG:
                     if (s_state.sub_view == 0U) {
-                        s_state.night_mode_enabled = !s_state.night_mode_enabled;
+                        switch (s_cfg_sel) {
+                            case 0U: s_state.wrist_nav_enabled = !s_state.wrist_nav_enabled; break;
+                            case 1U: s_state.fall_sos_enabled = !s_state.fall_sos_enabled; break;
+                            case 2U: s_state.smart_wake_enabled = !s_state.smart_wake_enabled; break;
+                            case 3U: s_state.night_mode_enabled = !s_state.night_mode_enabled; break;
+                            case 4U: s_state.pill_hand_pause_enabled = !s_state.pill_hand_pause_enabled; break;
+                            case 5U: s_state.sedentary_alert_enabled = !s_state.sedentary_alert_enabled; break;
+                            default: break;
+                        }
                         s_state.hw_flash_ok = FlashStorage_Save(&s_state, &s_miyota);
                     } else if (s_state.sub_view == 1U) {
                         if (s_state.history_count > 0U) {
@@ -2618,12 +2649,7 @@ void SmileWatch_LoopTask(uint32_t now_ms)
 
     if ((b2 && ((now_ms - s_btn2h_down_ms) >= 5000UL)) ||
         (b4 && ((now_ms - s_btn4h_down_ms) >= 5000UL))) {
-        /* 5s hold on S2 (PC5) or S1 (PB1): reboot directly into BLE_Ota (STM_OTA) without cutting power */
-        *(volatile uint8_t *)(SRAM1_BASE + 0UL) = 0x01U; /* CFG_REBOOT_ON_BLE_OTA_APP */
-        *(volatile uint8_t *)(SRAM1_BASE + 1UL) = 0x07U; /* Sector 7 = 0x08007000 */
-        *(volatile uint8_t *)(SRAM1_BASE + 2UL) = 64U;   /* 256 KB app slot */
-        OLED_PowerOff();
-        NVIC_SystemReset();
+        SmileWatch_EnterOtaMode();
     }
 
     if (b2 && b4 && !s_btn2h_long_fired && !s_btn4h_long_fired) {
@@ -2683,9 +2709,9 @@ void SmileWatch_LoopTask(uint32_t now_ms)
     if (sample.als_valid) {
         s_state.ambient_lux = sample.ambient_lux;
         if (s_state.display_awake && s_state.auto_brightness_enabled) {
-            uint8_t target_c = (s_state.ambient_lux < 20U) ? 40U :
-                               (s_state.ambient_lux < 250U) ? 110U :
-                               (s_state.ambient_lux < 1500U) ? 185U : 255U;
+            uint8_t target_c = (s_state.ambient_lux < 15U) ? 35U :
+                               (s_state.ambient_lux < 80U) ? 100U :
+                               (s_state.ambient_lux < 400U) ? 185U : 255U;
             if (target_c != s_state.oled_contrast) {
                 s_state.oled_contrast = target_c;
                 OLED_SetContrast(s_hi2c, target_c);
@@ -3025,6 +3051,8 @@ void SmileWatch_LoopTask(uint32_t now_ms)
         }
     }
 #endif
+
+    BLE_SmileWatch_Poll(now_ms);
 
     if ((now_ms - s_last_render_ms) >= 100UL) {
         s_last_render_ms = now_ms;

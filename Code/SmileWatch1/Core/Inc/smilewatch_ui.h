@@ -356,6 +356,8 @@ void SmileWatch_TriggerSedentaryAlert(uint32_t now_ms);
 void SmileWatch_UpdatePowerEstimate(uint32_t now_ms);
 void SmileWatch_RenderCurrentScreen(void);
 void SmileWatch_DrawHeader(const char *title, uint8_t sub_idx);
+void SmileWatch_EnterOtaMode(void);
+void SmileWatch_TriggerHaptic(uint32_t now_ms, uint16_t duration_ms);
 
 SW_SystemState_t* SmileWatch_GetState(void);
 Miyota_Handle_t*  SmileWatch_GetMiyota(void);

@@ -1,17 +1,20 @@
-# Code — Firmware STM32WB55 SmileWatch
+# Code — Firmware STM32WB55, Bootloader BLE OTA & SmileWatch Studio
 
-Ce dossier contient le firmware embarqué C pour le microcontrôleur **STM32WB55VGYx** (`SmileWatch1/`).
+Ce dossier regroupe le firmware embarqué C pour le **STM32WB55** (`Carte_V2`), le bootloader de mise à jour sans fil Bluetooth LE (**FOTA**) et les outils PC de pilotage en direct.
 
-## Architecture Logicielle (`SmileWatch1/Core/`)
+## Contenu du Dossier
 
-- **`Src/main.c` & `Inc/main.h`** : Initialisation HAL (horloges, GPIO, I2C1, RTC, PMIC/Boost `+5V_HR`) et boucle principale basse consommation avec entrée automatique en **mode `STOP2`** (`HAL_PWREx_EnterSTOP2Mode`) dès que l'écran OLED, le sport, `HRR60`, la torche et le SOS sont inactifs (`!SmileWatch_NeedsFastTick()`).
-- **`Src/smilewatch_ui.c` & `Inc/smilewatch_ui.h`** :
-  - **9 écrans × 3 vues (27 vues)** + mode `split_6h` anti-masquage des aiguilles.
-  - **19 disciplines sportives** + **Triathlon** multi-étapes + **Tabata** (`20s/10s × 8`) + **Cohérence cardiaque** (`5s/5s`) + **Gainage** (`30s`).
-  - **Coach Zones FC (`Z1–Z5`)**, optimiseur de charge aiguë/chronique (`TRIMP`) et `HRR60`.
-  - **Santé & Sécurité** : FC/SpO2/HRV, tachycardie au repos (`>105 BPM` 10 min), réveil doux (`-20 min`), Résumé Réveil + pré-maladie, sieste détectée/programmée, SOS chute `10s` + `ICE`.
-  - **Autonomie** : `Look-to-Wake`, Mode Nuit, lampe torche OLED, Pomodoro `25m/5m`, double fuseau, sédentarité `50 min`, Mode Survie Extrême (`<= 10 %` : Miyota seule).
-- **`Src/oled_ch1115.c` & `Inc/oled_ch1115.h`** : Driver PMOLED `88×48` (`CH1115`, I2C `0x3C`), primitives graphiques et contraste adaptatif (`OLED_SetContrast`).
-- **`Src/sensors_driver.c` & `Inc/sensors_driver.h`** : Drivers I2C1 pour `LSM6DSOX` (IMU + MLC), `MAX30101` (PPG/HRV), `TMP117` (température ±0.1 °C), `VEML6030` (lux) et `DRV2605L` (haptique).
-- **`Src/miyota_driver.c` & `Inc/miyota_driver.h`** : Pilotage direct de la bobine du mouvement Miyota 2035 (`PA7`/`PB5`) avec pause devant la pilule OLED (`:24..:35`).
-- **`Src/flash_storage.c` & `Inc/flash_storage.h`** : Persistance non-volatile en **Page 127 (`0x0807F000`, 4 Ko)** : réglages, 8 séances sport, et **buffer circulaire `90 %` (`328/365` jours)** avec rappel `SYNC WEB!` et horodatage de la dernière sauvegarde.
+- **`SmileWatch1/`** — Firmware applicatif principal (`0x08007000`, `LENGTH = 484K`, tag OTA `0x94448A29`) :
+  - `Core/Src/main.c` : Horloges `HSE 32 MHz` (`Y1`) + `LSE 32.768 kHz` (`Y2`), `I2C1` (400 kHz), `IPCC`, `RTC` et séquenceur `STM32_WPAN`.
+  - `Core/Src/smilewatch_ui.c` : Machine à états UI, podomètre/chute SOS, chronomètre, contraste auto `VEML6030`, configuration `9A` persistée en Flash et entrée `STM_OTA` (maintien bouton 5 s ou commande BLE).
+  - `Core/Src/oled_ch1115.c` : Driver PMOLED `88×48` (`CH1115`, I2C `0x3C`), rotation 180° et centrage matériel.
+  - `Core/Src/sensors_driver.c` : Drivers I2C1 (`LSM6DSOX`, `VEML6030`, `DRV2605L`, `TMP117`, `MAX30101`).
+  - `Core/Src/miyota_driver.c` : Pilotage bipolaire du mouvement analogique Miyota 2035 (`PA7`/`PB5`).
+  - `Core/Src/flash_storage.c` : Sauvegarde non-volatile en **Page 127 (`0x0807F000`, 4 Ko)**.
+  - `Core/Src/ble_smilewatch.c` & `STM32_WPAN/App/app_ble.c` : Publicité BLE **`SmileWatch`** et service GATT `534D5730-0001-4C45-8000-00805F9B34FB` (télémétrie live 20 octets, synchro heure, configuration, test haptique, changement d'écran et reboot OTA).
+  - `Makefile` : Compilation directe GCC (`make -j12 all`) générant `Debug/SmileWatch1.elf` et `Debug/SmileWatch1.bin`.
+- **`BLE_Ota_SmileWatch/`** — Bootloader BLE OTA (`0x08000000`, secteurs `0..6`, publicité **`STM_OTA`** à `+6 dBm`), compatible redémarrage logiciel SRAM1 (`0x20000000`) ou maintien de `S2` (`PC5`) à la mise sous tension.
+- **`smilewatch_manager.py`** — **SmileWatch Studio** (`python Code/smilewatch_manager.py`, interface locale sur `http://127.0.0.1:8765`) :
+  - Connexion BLE en direct à `SmileWatch`, suivi temps réel des capteurs (`IMU`, `ALS`, `DRV2605L`, `FLASH`, `TMP117`, `MAX30101`), pas, lux, batterie et heure.
+  - Synchronisation de l'heure PC en 1 clic, bascule des réglages Config `9A` avec sauvegarde Flash, test du vibreur et **mise à jour firmware OTA en 1 clic**.
+- **`flash_ble_ota.py`** — Script CLI de flashage Bluetooth OTA (`python Code/flash_ble_ota.py Code/SmileWatch1/Debug/SmileWatch1.bin`).
