@@ -310,6 +310,15 @@ typedef struct {
     uint8_t            program_count;          /* BLE-uploaded workout steps (0..6) */
     uint8_t            program_idx;            /* Current step index */
     bool               program_active;         /* True when running custom BLE program */
+
+    /* 6-Hub Chronograph UX & Sport Ordering */
+    uint8_t            nav_hub;                /* 0=Accueil, 1=Sante, 2=Sport, 3=Temps, 4=Outils, 5=Reglages */
+    uint8_t            nav_depth;              /* 0=Carrousel, 1=Menu 3 lignes, 2=Vue/Outil actif */
+    uint8_t            nav_menu_idx;           /* Cursor in active menu */
+    uint8_t            nav_sub_idx;            /* Sub-card cursor in active tool */
+    uint8_t            nav_sport_sel;          /* Cursor in 19-sport picker (0..19) */
+    uint8_t            sport_order[SW_SPORT_COUNT]; /* Customizable sport display order (0..18) */
+    uint8_t            home_s2_long_sport;     /* 0=Chronometre, 1=Sport favori #1 */
 } SW_SystemState_t;
 
 /* Public Application API */
@@ -358,9 +367,12 @@ void SmileWatch_RenderCurrentScreen(void);
 void SmileWatch_DrawHeader(const char *title, uint8_t sub_idx);
 void SmileWatch_EnterOtaMode(void);
 void SmileWatch_TriggerHaptic(uint32_t now_ms, uint16_t duration_ms);
+void SmileWatch_JumpToHub(uint8_t hub, uint8_t depth, uint8_t menu_idx);
 
 SW_SystemState_t* SmileWatch_GetState(void);
 Miyota_Handle_t*  SmileWatch_GetMiyota(void);
+I2C_HandleTypeDef* SmileWatch_GetI2c(void);
+void              SmileWatch_SyncMiyota(void);
 
 #ifdef __cplusplus
 }

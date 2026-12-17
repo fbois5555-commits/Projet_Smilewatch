@@ -42,6 +42,7 @@ SRCS = \
  Core/Src/oled_ch1115.c \
  Core/Src/sensors_driver.c \
  Core/Src/smilewatch_ui.c \
+ Core/Src/smilewatch_ux.c \
  Core/Src/stm32_lpm_if.c \
  Core/Src/stm32wbxx_hal_msp.c \
  Core/Src/stm32wbxx_it.c \

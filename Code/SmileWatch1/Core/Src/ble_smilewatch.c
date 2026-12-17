@@ -65,7 +65,7 @@ static void BLE_SmileWatch_PackTelemetry(uint8_t out[20])
     if (st->auto_brightness_enabled) cfg |= (1U << 7);
     out[14] = cfg;
 
-    out[15] = (uint8_t)st->current_screen;
+    out[15] = (uint8_t)((st->home_s2_long_sport << 7U) | (st->nav_hub & 0x7FU));
     out[16] = st->hours;
     out[17] = st->minutes;
     out[18] = st->seconds;
@@ -105,10 +105,9 @@ static void BLE_SmileWatch_HandleCommand(const uint8_t *data, uint16_t len, uint
             break;
         }
 
-        case 0x03U: /* Jump to screen */
-            if (len >= 2U && data[1] < (uint8_t)SW_SCREEN_COUNT) {
-                st->current_screen = (SW_ScreenId_t)data[1];
-                st->sub_view = 0U;
+        case 0x03U: /* Jump to 6-Hub screen (0..5) */
+            if (len >= 2U) {
+                SmileWatch_JumpToHub(data[1] % 6U, 0U, 0U);
                 st->last_activity_ms = now_ms;
                 SmileWatch_RenderCurrentScreen();
                 s_last_notify_ms = 0U;
@@ -124,6 +123,52 @@ static void BLE_SmileWatch_HandleCommand(const uint8_t *data, uint16_t len, uint
             st->steps_at_last_calib = 0UL;
             SmileWatch_RenderCurrentScreen();
             s_last_notify_ms = 0U;
+            break;
+
+        case 0x06U: /* Set 19-sport order (payload: [0x06, s0..s18] = 20 bytes) */
+            if (len >= (1U + SW_SPORT_COUNT)) {
+                uint32_t seen = 0UL;
+                bool ok = true;
+                for (uint8_t i = 0U; i < SW_SPORT_COUNT; i++) {
+                    uint8_t sp = data[1U + i];
+                    if ((sp >= SW_SPORT_COUNT) || ((seen & (1UL << sp)) != 0UL)) {
+                        ok = false;
+                        break;
+                    }
+                    seen |= (1UL << sp);
+                }
+                if (ok) {
+                    memcpy(st->sport_order, &data[1], SW_SPORT_COUNT);
+                    if (mi != NULL) {
+                        st->hw_flash_ok = FlashStorage_Save(st, mi);
+                    }
+                    SmileWatch_RenderCurrentScreen();
+                }
+            }
+            break;
+
+        case 0x07U: /* Set Home S2-Long shortcut (0=Chrono, 1=Favorite Sport #1) */
+            if (len >= 2U) {
+                st->home_s2_long_sport = (data[1] != 0U) ? 1U : 0U;
+                if (mi != NULL) {
+                    st->hw_flash_ok = FlashStorage_Save(st, mi);
+                }
+                s_last_notify_ms = 0U;
+            }
+            break;
+
+        case 0x08U: /* Launch sport directly from Studio */
+            if ((len >= 2U) && (data[1] < SW_SPORT_COUNT)) {
+                st->sport_type = data[1];
+                st->sport_sec = 0U;
+                st->sport_active = true;
+                SmileWatch_JumpToHub(2U, 2U, 0U);
+                st->nav_sub_idx = 1U;
+                st->last_activity_ms = now_ms;
+                SmileWatch_TriggerHaptic(now_ms, 50U);
+                SmileWatch_RenderCurrentScreen();
+                s_last_notify_ms = 0U;
+            }
             break;
 
         default:
@@ -193,7 +238,7 @@ void BLE_SmileWatch_Init(void)
                             ATTR_PERMISSION_NONE, GATT_NOTIFY_ATTRIBUTE_WRITE,
                             10U, 1U, &s_time_handle);
 
-    (void)aci_gatt_add_char(s_svc_handle, UUID_TYPE_128, &cmd_uuid, 8U,
+    (void)aci_gatt_add_char(s_svc_handle, UUID_TYPE_128, &cmd_uuid, 20U,
                             CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP,
                             ATTR_PERMISSION_NONE, GATT_NOTIFY_ATTRIBUTE_WRITE,
                             10U, 1U, &s_cmd_handle);

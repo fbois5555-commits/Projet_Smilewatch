@@ -58,6 +58,8 @@ typedef struct {
     uint8_t  last_sync_min;
     uint8_t  haptic_level;
     uint8_t  auto_gym_set_enabled;
+    uint8_t  home_s2_long_sport;
+    uint8_t  sport_order[SW_SPORT_COUNT];
     SW_AlarmItem_t alarms[SW_ALARMS_MAX];
     SW_DailyRecord_t daily_history[SW_DAILY_HIST_MAX];
     char     ice_name[12];
@@ -157,6 +159,21 @@ bool FlashStorage_Load(SW_SystemState_t *state, Miyota_Handle_t *miyota)
         state->history_head  = (uint8_t)(rec.history_head % SW_HISTORY_MAX);
         memcpy(state->workout_history, rec.workout_history, sizeof(state->workout_history));
     }
+
+    state->home_s2_long_sport = (rec.home_s2_long_sport != 0U) ? 1U : 0U;
+    uint32_t seen_mask = 0UL;
+    bool order_valid = true;
+    for (uint8_t i = 0U; i < SW_SPORT_COUNT; i++) {
+        uint8_t sp = rec.sport_order[i];
+        if ((sp >= SW_SPORT_COUNT) || ((seen_mask & (1UL << sp)) != 0UL)) {
+            order_valid = false;
+            break;
+        }
+        seen_mask |= (1UL << sp);
+    }
+    if (order_valid) {
+        memcpy(state->sport_order, rec.sport_order, sizeof(state->sport_order));
+    }
     return true;
 }
 
@@ -211,6 +228,8 @@ bool FlashStorage_Save(const SW_SystemState_t *state, const Miyota_Handle_t *miy
     rec.last_sync_min           = state->last_sync_min;
     rec.haptic_level            = state->haptic_level;
     rec.auto_gym_set_enabled    = state->auto_gym_set_enabled ? 1U : 0U;
+    rec.home_s2_long_sport      = state->home_s2_long_sport;
+    memcpy(rec.sport_order, state->sport_order, sizeof(rec.sport_order));
     memcpy(rec.alarms, state->alarms, sizeof(rec.alarms));
     memcpy(rec.daily_history, state->daily_history, sizeof(rec.daily_history));
     strncpy(rec.ice_name, state->ice_name, sizeof(rec.ice_name) - 1U);

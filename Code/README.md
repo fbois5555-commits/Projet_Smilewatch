@@ -6,7 +6,7 @@ Ce dossier regroupe le firmware embarqué C pour le **STM32WB55** (`Carte_V2`), 
 
 - **`SmileWatch1/`** — Firmware applicatif principal (`0x08007000`, `LENGTH = 484K`, tag OTA `0x94448A29`) :
   - `Core/Src/main.c` : Horloges `HSE 32 MHz` (`Y1`) + `LSE 32.768 kHz` (`Y2`), `I2C1` (400 kHz), `IPCC`, `RTC` et séquenceur `STM32_WPAN`.
-  - `Core/Src/smilewatch_ui.c` : Machine à états UI, podomètre/chute SOS, chronomètre, contraste auto `VEML6030`, configuration `9A` persistée en Flash et entrée `STM_OTA` (maintien bouton 5 s ou commande BLE).
+  - `Core/Src/smilewatch_ui.c` & `Core/Src/smilewatch_ux.c` : Ergonomie à **6 écrans pleine largeur** (`Accueil`, `Santé`, `Sport`, `Temps`, `Outils`, `Réglages`), menus déroulants 3 lignes à bandeau blanc inversé (`≤ 4 lignes`), logique 2 boutons (**`S2` haut = Défiler / Retour**, **`S1` bas = Entrer / Valider / Start-Stop**), podomètre/chute SOS, contraste auto `VEML6030`, 19 sports triables via BLE et entrée `STM_OTA` (`S1+S2` 5 s, `Réglages > Mise à jour` ou commande BLE).
   - `Core/Src/oled_ch1115.c` : Driver PMOLED `88×48` (`CH1115`, I2C `0x3C`), rotation 180° et centrage matériel.
   - `Core/Src/sensors_driver.c` : Drivers I2C1 (`LSM6DSOX`, `VEML6030`, `DRV2605L`, `TMP117`, `MAX30101`).
   - `Core/Src/miyota_driver.c` : Pilotage bipolaire du mouvement analogique Miyota 2035 (`PA7`/`PB5`).

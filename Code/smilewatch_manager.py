@@ -6,6 +6,7 @@ Usage:
 
 import asyncio
 import json
+import sys
 import threading
 import time
 import webbrowser
@@ -66,7 +67,8 @@ def parse_telemetry(data: bytearray):
     lux = int.from_bytes(data[11:13], "little")
     hw = data[13]
     cfg = data[14]
-    scr = data[15]
+    scr = data[15] & 0x7F
+    s2_sport = bool(data[15] & 0x80)
     hh, mm, ss, day = data[16], data[17], data[18], data[19]
 
     with state_lock:
@@ -98,6 +100,7 @@ def parse_telemetry(data: bytearray):
                 "auto_bright": bool(cfg & (1 << 7)),
             },
             "screen": scr,
+            "s2_long_sport": s2_sport,
             "time": f"{hh:02d}:{mm:02d}:{ss:02d}",
             "day": day,
         }
@@ -294,31 +297,92 @@ HTML_PAGE = """<!doctype html>
   </div>
 
   <div class="card" style="margin-bottom:16px;">
-    <div class="lbl">Configuration (9A) - sauvegarde Flash automatique</div>
+    <div class="lbl">Configuration - sauvegarde Flash automatique</div>
     <div class="cfg-grid" id="cfgs"></div>
   </div>
 
+  <div class="card" style="margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div class="lbl">Ordre des 19 Sports (Defilement Montre) & Raccourci S2 Long</div>
+        <div class="sub">Mets tes sports favoris en premier pour y acceder en 1 clic sur la montre.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="sec" id="s2ModeBtn" onclick="toggleS2Mode()">S1 Long Accueil: Chrono</button>
+        <button onclick="syncSports()">Envoyer l'ordre a la montre</button>
+      </div>
+    </div>
+    <div class="cfg-grid" id="sportsList" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px;"></div>
+  </div>
+
   <div class="card">
-    <div class="lbl">Actions Rapides</div>
+    <div class="lbl">Navigation 6 Ecrans & Actions Rapides</div>
     <div class="pills" style="margin-top:10px;">
-      <button class="sec" onclick="cmd([2, 38], 'Vibration courte (38 ms)')">Vibreur Bouton (38 ms)</button>
-      <button class="sec" onclick="cmd([2, 120], 'Vibration forte (120 ms)')">Vibreur Alerte (120 ms)</button>
-      <button class="sec" onclick="cmd([3, 0], 'Ecran Accueil')">Accueil</button>
-      <button class="sec" onclick="cmd([3, 5], 'Ecran Chrono')">Chrono</button>
-      <button class="sec" onclick="cmd([3, 7], 'Ecran Config')">Config</button>
+      <button class="sec" onclick="cmd([3, 0], '1. Accueil')">1. Accueil</button>
+      <button class="sec" onclick="cmd([3, 1], '2. Sante')">2. Sante</button>
+      <button class="sec" onclick="cmd([3, 2], '3. Sport')">3. Sport</button>
+      <button class="sec" onclick="cmd([3, 3], '4. Temps')">4. Temps</button>
+      <button class="sec" onclick="cmd([3, 4], '5. Outils')">5. Outils</button>
+      <button class="sec" onclick="cmd([3, 5], '6. Reglages')">6. Reglages</button>
+      <button class="sec" onclick="cmd([2, 50], 'Vibration Start/Stop (50 ms)')">Test Vibreur (50 ms)</button>
+      <button class="sec" onclick="cmd([2, 140], 'Vibration Notification (140 ms)')">Test Notif (140 ms)</button>
       <button class="warn" onclick="cmd([4], 'Passage en mode STM_OTA...')">Rebooter en STM_OTA</button>
     </div>
   </div>
 </div>
 <script>
-const SCREENS = ["Accueil","Coeur","Sante","Activite","Sport","Chrono","Smart","Config"];
+const SCREENS = ["1. Accueil","2. Sante","3. Sport","4. Temps","5. Outils","6. Reglages"];
+const SPORT_NAMES = [
+  "Muscu","Course","Nage 25m","Velo","HIIT","Rando","Tennis","Boxe","Rameur","Yoga",
+  "Corde","Grimpe","Marche","Trail","Gainage","Padel","Golf","Ski","Collectif"
+];
 const CFG_LABELS = [
-  ["nv", "NV Nav Poignet", 0], ["so", "SO Chute SOS", 1],
-  ["dx", "DX Reveil Smart", 2], ["nu", "NU Mode Nuit", 3],
-  ["ag", "AG Pause Aiguilles", 4], ["sd", "SD Sedentarite", 5],
-  ["cinema", "Cinema", 6], ["auto_bright", "Lum. Auto", 7]
+  ["nu", "Mode Nuit", 3], ["auto_bright", "Luminosite Auto", 7],
+  ["ag", "Pause Aiguilles", 4], ["nv", "Nav. Poignet", 0],
+  ["dx", "Reveil Doux", 2], ["sd", "Alerte Sedentarite", 5],
+  ["so", "Chute SOS", 1], ["cinema", "Mode Cinema", 6]
 ];
 let lastCfgMask = 0;
+let s2LongSport = false;
+let sportOrder = JSON.parse(localStorage.getItem("sw_sport_order") || "null");
+if (!Array.isArray(sportOrder) || sportOrder.length !== 19) {
+  sportOrder = Array.from({length: 19}, (_, i) => i);
+}
+
+function saveLocalSports() {
+  localStorage.setItem("sw_sport_order", JSON.stringify(sportOrder));
+  renderSports();
+}
+function moveSport(pos, dir) {
+  const np = pos + dir;
+  if (np < 0 || np >= 19) return;
+  const tmp = sportOrder[pos]; sportOrder[pos] = sportOrder[np]; sportOrder[np] = tmp;
+  saveLocalSports();
+}
+function pinSport(pos) {
+  const sp = sportOrder.splice(pos, 1)[0];
+  sportOrder.unshift(sp);
+  saveLocalSports();
+}
+function syncSports() {
+  cmd([6, ...sportOrder], "Ordre des 19 sports sauvegarde en Flash !");
+}
+function toggleS2Mode() {
+  const next = s2LongSport ? 0 : 1;
+  cmd([7, next], next ? "S2 Long Accueil -> Sport Favori #1" : "S2 Long Accueil -> Chronometre");
+}
+function renderSports() {
+  document.getElementById("sportsList").innerHTML = sportOrder.map((sp, idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:7px 10px;border-radius:8px;border:1px solid ${idx===0?'#3b82f6':'#334155'};">
+      <span style="font-size:13px;font-weight:${idx<3?'700':'500'};">#${idx+1} ${SPORT_NAMES[sp]}</span>
+      <span style="display:flex;gap:4px;">
+        <button class="sec" style="padding:3px 6px;font-size:11px;" title="Mettre #1" onclick="pinSport(${idx})">★</button>
+        <button class="sec" style="padding:3px 6px;font-size:11px;" onclick="moveSport(${idx},-1)">↑</button>
+        <button class="sec" style="padding:3px 6px;font-size:11px;" onclick="moveSport(${idx},1)">↓</button>
+        <button style="padding:3px 7px;font-size:11px;" title="Lancer sur la montre" onclick="cmd([8,${sp}],'Sport lance: ${SPORT_NAMES[sp]}')">▶</button>
+      </span>
+    </div>`).join("");
+}
 
 async function post(url, body={}) {
   await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
@@ -347,7 +411,9 @@ async function refresh() {
     document.getElementById("temp").textContent = t.temp_c + " C";
     document.getElementById("lux").textContent = t.lux + " lux";
     document.getElementById("wtime").textContent = t.time;
-    document.getElementById("wscr").textContent = "Ecran: " + (SCREENS[t.screen] || t.screen);
+    document.getElementById("wscr").textContent = SCREENS[t.screen] || ("Ecran " + t.screen);
+    s2LongSport = !!t.s2_long_sport;
+    document.getElementById("s2ModeBtn").textContent = "S1 Long Accueil: " + (s2LongSport ? ("Sport #1 (" + SPORT_NAMES[sportOrder[0]] + ")") : "Chrono");
 
     const hwMap = [["imu","IMU"],["als","ALS"],["drv","DRV2605L"],["flash","FLASH"],["temp","TMP117"],["hr","MAX30101"]];
     document.getElementById("hw").innerHTML = hwMap.map(([k,lbl]) =>
@@ -361,6 +427,7 @@ async function refresh() {
   } catch(e) {}
 }
 setInterval(refresh, 700);
+renderSports();
 refresh();
 </script>
 </body>
@@ -417,7 +484,8 @@ def main():
     srv = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
     url = "http://127.0.0.1:8765"
     print(f"SmileWatch Studio lance sur {url}")
-    webbrowser.open(url)
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(url)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
