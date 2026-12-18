@@ -121,7 +121,7 @@ async def ble_worker():
                     await client.disconnect()
                 set_status("Recherche de 'SmileWatch' en Bluetooth...")
                 dev = await BleakScanner.find_device_by_filter(
-                    lambda d, adv: d.name and "smilewatch" in d.name.lower(),
+                    lambda d, adv: d.name and ("smilewatch" in d.name.lower() or "bangle.js" in d.name.lower()),
                     timeout=10.0,
                 )
                 if not dev:

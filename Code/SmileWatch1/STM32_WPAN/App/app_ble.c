@@ -23,7 +23,7 @@ static uint8_t  s_bd_addr[6]  = {0};
 
 static const uint8_t k_local_name[] = {
     AD_TYPE_COMPLETE_LOCAL_NAME,
-    'S','m','i','l','e','W','a','t','c','h'
+    'B','a','n','g','l','e','.','j','s',' ','S','W'
 };
 
 static const uint8_t k_svc_uuids[] = {
@@ -130,7 +130,7 @@ static void Ble_Hci_Gap_Gatt_Init(void)
     const uint8_t *p_bd = BleGetBdAddress();
     const uint8_t irk[16] = CFG_BLE_IR;
     const uint8_t erk[16] = CFG_BLE_ER;
-    const uint8_t dev_name[] = "SmileWatch";
+    const uint8_t dev_name[] = "Bangle.js SW";
     uint16_t appearance = 0x00C0U; /* Generic Watch */
 
     (void)hci_reset();
