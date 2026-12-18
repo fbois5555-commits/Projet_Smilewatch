@@ -10,6 +10,8 @@
 #include "flash_storage.h"
 #include "common_blesvc.h"
 #include "main.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static uint16_t s_svc_handle      = 0U;
@@ -26,6 +28,11 @@ static uint16_t s_cts_svc         = 0U;
 static uint16_t s_cts_time_char   = 0U;
 static uint16_t s_hid_svc         = 0U;
 static uint16_t s_hid_report_char = 0U;
+static uint16_t s_nus_svc         = 0U;
+static uint16_t s_nus_rx_char     = 0U;
+static uint16_t s_nus_tx_char     = 0U;
+static char     s_nus_buf[192];
+static uint16_t s_nus_len         = 0U;
 
 /* Consumer Control HID Report Map: bit0=Play/Pause, bit1=Next, bit2=Prev, bit3=Vol+ (Camera) */
 static const uint8_t k_hid_report_map[] = {
@@ -298,6 +305,117 @@ static void BLE_SmileWatch_ClientStep(void)
     }
 }
 
+static bool Gb_ExtractStr(const char *json, const char *key, char *out, uint16_t max_len)
+{
+    char pat[20];
+    (void)snprintf(pat, sizeof(pat), "\"%s\":\"", key);
+    const char *p = strstr(json, pat);
+    if (p == NULL) return false;
+    p += strlen(pat);
+    uint16_t i = 0U;
+    while ((*p != '\0') && (*p != '"') && (i < (max_len - 1U))) {
+        if ((*p == '\\') && (*(p + 1) != '\0')) p++;
+        out[i++] = *p++;
+    }
+    out[i] = '\0';
+    return true;
+}
+
+static bool Gb_ExtractInt(const char *json, const char *key, long *out)
+{
+    char pat[20];
+    (void)snprintf(pat, sizeof(pat), "\"%s\":", key);
+    const char *p = strstr(json, pat);
+    if (p == NULL) return false;
+    p += strlen(pat);
+    *out = strtol(p, NULL, 10);
+    return true;
+}
+
+static void BLE_SmileWatch_EpochToTime(uint32_t epoch_s)
+{
+    static const uint8_t k_mdays[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    uint32_t local_s = epoch_s + 3600UL; /* UTC+1 winter FR */
+    uint32_t days = local_s / 86400UL;
+    uint32_t rem  = local_s % 86400UL;
+    uint8_t hh = (uint8_t)(rem / 3600UL);
+    uint8_t mm = (uint8_t)((rem % 3600UL) / 60UL);
+    uint8_t ss = (uint8_t)(rem % 60UL);
+    uint16_t yr = 1970U;
+    while (1) {
+        uint16_t dy = ((yr % 4U) == 0U && (((yr % 100U) != 0U) || ((yr % 400U) == 0U))) ? 366U : 365U;
+        if (days < dy) break;
+        days -= dy;
+        yr++;
+    }
+    uint8_t mo = 1U;
+    for (uint8_t m = 0U; m < 12U; m++) {
+        uint8_t dm = k_mdays[m];
+        if ((m == 1U) && ((yr % 4U) == 0U)) dm = 29U;
+        if (days < dm) { mo = (uint8_t)(m + 1U); break; }
+        days -= dm;
+    }
+    uint8_t dd = (uint8_t)(days + 1U);
+    BLE_SmileWatch_OnCtsTimeUpdate(hh, mm, ss, dd, mo, 2);
+}
+
+static void BLE_SmileWatch_ProcessNusLine(const char *line)
+{
+    SW_SystemState_t *st = SmileWatch_GetState();
+    if ((st == NULL) || (line == NULL)) return;
+
+    const char *ts = strstr(line, "setTime(");
+    if (ts != NULL) {
+        uint32_t ep = (uint32_t)strtoul(ts + 8, NULL, 10);
+        if (ep > 1700000000UL) {
+            BLE_SmileWatch_EpochToTime(ep);
+        }
+    }
+
+    const char *gb = strstr(line, "GB(");
+    if (gb == NULL) gb = strchr(line, '{');
+    if (gb == NULL) return;
+
+    char typ[16] = "";
+    if (!Gb_ExtractStr(gb, "t", typ, sizeof(typ))) return;
+
+    if ((strcmp(typ, "notify") == 0) || (strcmp(typ, "call") == 0)) {
+        char title[18] = "ANDROID";
+        char body[42]  = "";
+        (void)Gb_ExtractStr(gb, "title", title, sizeof(title));
+        if (!Gb_ExtractStr(gb, "name", title, sizeof(title))) { /* keep title */ }
+        if (!Gb_ExtractStr(gb, "body", body, sizeof(body))) {
+            (void)Gb_ExtractStr(gb, "number", body, sizeof(body));
+        }
+        SmileWatch_PushNotification(title, body[0] ? body : title, HAL_GetTick());
+    } else if (strcmp(typ, "weather") == 0) {
+        long temp_k = 292L, hum = 50L;
+        if (Gb_ExtractInt(gb, "temp", &temp_k)) {
+            st->weather_temp_c = (int8_t)((temp_k > 150L) ? (temp_k - 273L) : temp_k);
+        }
+        if (Gb_ExtractInt(gb, "hum", &hum)) {
+            st->weather_rain_pct = (uint8_t)((hum > 100L) ? 100L : hum);
+        }
+        (void)Gb_ExtractStr(gb, "txt", st->weather_desc, sizeof(st->weather_desc));
+        SmileWatch_RenderCurrentScreen();
+    } else if (strcmp(typ, "musicinfo") == 0) {
+        char trk[18] = "";
+        if (Gb_ExtractStr(gb, "track", trk, sizeof(trk))) {
+            strncpy(st->media_track, trk, sizeof(st->media_track) - 1U);
+            st->media_track[sizeof(st->media_track) - 1U] = '\0';
+            SmileWatch_RenderCurrentScreen();
+        }
+    } else if (strcmp(typ, "musicstate") == 0) {
+        char mst[10] = "";
+        if (Gb_ExtractStr(gb, "state", mst, sizeof(mst))) {
+            st->media_playing = (strcmp(mst, "play") == 0);
+            SmileWatch_RenderCurrentScreen();
+        }
+    } else if (strcmp(typ, "find") == 0) {
+        SmileWatch_TriggerHaptic(HAL_GetTick(), 220U);
+    }
+}
+
 static void BLE_SmileWatch_ParseAncsData(const uint8_t *d, uint16_t len)
 {
     /* Data Source response: [0]=0x00, [1..4]=UID, then [attr_id, len_lo, len_hi, bytes...] */
@@ -353,6 +471,21 @@ static SVCCTL_EvtAckStatus_t BLE_SmileWatch_EventHandler(void *pckt)
             if (attr_mod->Attr_Data_Length >= 7U) {
                 const uint8_t *d = attr_mod->Attr_Data;
                 BLE_SmileWatch_OnCtsTimeUpdate(d[4], d[5], d[6], d[3], d[2], 2);
+            }
+            return SVCCTL_EvtAckFlowEnable;
+        }
+        if ((s_nus_rx_char != 0U) && (attr_mod->Attr_Handle == (uint16_t)(s_nus_rx_char + 1U))) {
+            for (uint16_t i = 0U; i < attr_mod->Attr_Data_Length; i++) {
+                char c = (char)attr_mod->Attr_Data[i];
+                if ((c == '\n') || (c == '\r')) {
+                    if (s_nus_len > 0U) {
+                        s_nus_buf[s_nus_len] = '\0';
+                        BLE_SmileWatch_ProcessNusLine(s_nus_buf);
+                        s_nus_len = 0U;
+                    }
+                } else if (s_nus_len < (sizeof(s_nus_buf) - 1U)) {
+                    s_nus_buf[s_nus_len++] = c;
+                }
             }
             return SVCCTL_EvtAckFlowEnable;
         }
@@ -575,6 +708,27 @@ void BLE_SmileWatch_Init(void)
         }
     }
 
+    /* 6. Nordic UART Service (NUS) for Android Gadgetbridge (Time, Notifs, Weather, Music) */
+    const Service_UUID_t nus_uuid = {
+        .Service_UUID_128 = {0x9E,0xCA,0xDC,0x24,0x0E,0xE5,0xA9,0xE0,0x93,0xF3,0xA3,0xB5,0x01,0x00,0x40,0x6E}
+    };
+    const Char_UUID_t nus_rx_uuid = {
+        .Char_UUID_128 = {0x9E,0xCA,0xDC,0x24,0x0E,0xE5,0xA9,0xE0,0x93,0xF3,0xA3,0xB5,0x02,0x00,0x40,0x6E}
+    };
+    const Char_UUID_t nus_tx_uuid = {
+        .Char_UUID_128 = {0x9E,0xCA,0xDC,0x24,0x0E,0xE5,0xA9,0xE0,0x93,0xF3,0xA3,0xB5,0x03,0x00,0x40,0x6E}
+    };
+    if (aci_gatt_add_service(UUID_TYPE_128, &nus_uuid, PRIMARY_SERVICE, 8U, &s_nus_svc) == BLE_STATUS_SUCCESS) {
+        (void)aci_gatt_add_char(s_nus_svc, UUID_TYPE_128, &nus_rx_uuid, 20U,
+                                CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP,
+                                ATTR_PERMISSION_NONE, GATT_NOTIFY_ATTRIBUTE_WRITE,
+                                10U, 1U, &s_nus_rx_char);
+        (void)aci_gatt_add_char(s_nus_svc, UUID_TYPE_128, &nus_tx_uuid, 20U,
+                                CHAR_PROP_NOTIFY,
+                                ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS,
+                                10U, 1U, &s_nus_tx_char);
+    }
+
     s_ble_ready = true;
 }
 
@@ -609,6 +763,16 @@ void BLE_SmileWatch_SendHidMedia(uint8_t key_mask)
     uint8_t zero = 0x00U;
     (void)aci_gatt_update_char_value(s_hid_svc, s_hid_report_char, 0U, 1U, &key_mask);
     (void)aci_gatt_update_char_value(s_hid_svc, s_hid_report_char, 0U, 1U, &zero);
+}
+
+void BLE_SmileWatch_SendNus(const char *json_line)
+{
+    if (!s_ble_ready || !s_ble_connected || (s_nus_svc == 0U) || (s_nus_tx_char == 0U) || (json_line == NULL)) return;
+    uint16_t total = (uint16_t)strlen(json_line);
+    for (uint16_t off = 0U; off < total; off += 20U) {
+        uint8_t chunk = (uint8_t)(((total - off) > 20U) ? 20U : (total - off));
+        (void)aci_gatt_update_char_value(s_nus_svc, s_nus_tx_char, 0U, chunk, (const uint8_t *)&json_line[off]);
+    }
 }
 
 void BLE_SmileWatch_Poll(uint32_t now_ms)

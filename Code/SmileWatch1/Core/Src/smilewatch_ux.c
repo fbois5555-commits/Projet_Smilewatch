@@ -1150,6 +1150,8 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
                 if (evt == SW_BTN_EVT_2H_SHORT) {
                     st->media_playing = !st->media_playing;
                     BLE_SmileWatch_SendHidMedia(0x01U); /* HID Play/Pause */
+                    BLE_SmileWatch_SendNus(st->media_playing ? "{\"t\":\"music\",\"n\":\"play\"}\n"
+                                                             : "{\"t\":\"music\",\"n\":\"pause\"}\n");
                 }
             } else if ((st->nav_menu_idx == 3U) && (evt == SW_BTN_EVT_2H_SHORT)) {
                 st->hid_shots++;
