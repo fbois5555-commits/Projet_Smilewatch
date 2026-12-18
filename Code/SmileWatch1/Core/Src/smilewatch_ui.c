@@ -1178,6 +1178,20 @@ void SmileWatch_LoopTask(uint32_t now_ms)
 
     if ((now_ms - s_last_rtc_tick_ms) >= 1000UL) {
         s_last_rtc_tick_ms += 1000UL;
+        if ((s_state.seconds & 1U) == 0U) {
+            uint16_t mv = SmileWatch_ReadVbatMv();
+            if (mv > 100U) {
+                s_state.battery_mv = mv;
+                if (mv <= 3200U) {
+                    s_state.battery_pct = 0U;
+                } else if (mv >= 4180U) {
+                    s_state.battery_pct = 100U;
+                } else {
+                    s_state.battery_pct = (uint8_t)(((uint32_t)(mv - 3200U) * 100UL) / 980UL);
+                }
+            }
+            s_state.qi_charging = (HAL_GPIO_ReadPin(BQ_CHG_GPIO_Port, BQ_CHG_Pin) == GPIO_PIN_RESET);
+        }
         s_state.seconds++;
         if (s_state.seconds >= 60U) {
             s_state.seconds = 0U;

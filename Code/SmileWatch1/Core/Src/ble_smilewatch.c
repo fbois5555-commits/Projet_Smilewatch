@@ -16,6 +16,15 @@ static uint16_t s_svc_handle      = 0U;
 static uint16_t s_telem_handle    = 0U;
 static uint16_t s_time_handle     = 0U;
 static uint16_t s_cmd_handle      = 0U;
+
+static uint16_t s_bas_svc         = 0U;
+static uint16_t s_bas_lvl_char    = 0U;
+static uint16_t s_dis_svc         = 0U;
+static uint16_t s_hrs_svc         = 0U;
+static uint16_t s_hrs_meas_char   = 0U;
+static uint16_t s_cts_svc         = 0U;
+static uint16_t s_cts_time_char   = 0U;
+
 static bool     s_ble_ready       = false;
 static bool     s_ble_connected   = false;
 static uint32_t s_last_notify_ms  = 0U;
@@ -204,6 +213,15 @@ static SVCCTL_EvtAckStatus_t BLE_SmileWatch_EventHandler(void *pckt)
         return SVCCTL_EvtAckFlowEnable;
     }
 
+    if ((s_cts_time_char != 0U) && (attr_mod->Attr_Handle == (uint16_t)(s_cts_time_char + 1U))) {
+        if (attr_mod->Attr_Data_Length >= 7U) {
+            const uint8_t *d = attr_mod->Attr_Data;
+            /* SIG Current Time (0x2A2B): [0..1]=year, [2]=month, [3]=day, [4]=hour, [5]=min, [6]=sec */
+            BLE_SmileWatch_OnCtsTimeUpdate(d[4], d[5], d[6], d[3], d[2], 2);
+        }
+        return SVCCTL_EvtAckFlowEnable;
+    }
+
     return SVCCTL_EvtNotAck;
 }
 
@@ -246,6 +264,56 @@ void BLE_SmileWatch_Init(void)
     uint8_t init_telem[20];
     BLE_SmileWatch_PackTelemetry(init_telem);
     (void)aci_gatt_update_char_value(s_svc_handle, s_telem_handle, 0U, 20U, init_telem);
+
+    /* Standard BLE SIG Services for iOS/Android native compatibility */
+    /* 1. BAS (0x180F): Battery Level (0x2A19) */
+    Service_UUID_t bas_uuid = { .Service_UUID_16 = 0x180FU };
+    if (aci_gatt_add_service(UUID_TYPE_16, &bas_uuid, PRIMARY_SERVICE, 4U, &s_bas_svc) == BLE_STATUS_SUCCESS) {
+        Char_UUID_t bat_uuid = { .Char_UUID_16 = 0x2A19U };
+        (void)aci_gatt_add_char(s_bas_svc, UUID_TYPE_16, &bat_uuid, 1U,
+                                CHAR_PROP_READ | CHAR_PROP_NOTIFY,
+                                ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS,
+                                10U, 0U, &s_bas_lvl_char);
+    }
+
+    /* 2. DIS (0x180A): Device Information Service */
+    Service_UUID_t dis_uuid = { .Service_UUID_16 = 0x180AU };
+    if (aci_gatt_add_service(UUID_TYPE_16, &dis_uuid, PRIMARY_SERVICE, 7U, &s_dis_svc) == BLE_STATUS_SUCCESS) {
+        uint16_t ch = 0U;
+        Char_UUID_t mfg_uuid = { .Char_UUID_16 = 0x2A29U };
+        Char_UUID_t mod_uuid = { .Char_UUID_16 = 0x2A24U };
+        Char_UUID_t fw_uuid  = { .Char_UUID_16 = 0x2A26U };
+        if (aci_gatt_add_char(s_dis_svc, UUID_TYPE_16, &mfg_uuid, 10U, CHAR_PROP_READ, ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_update_char_value(s_dis_svc, ch, 0U, 10U, (const uint8_t *)"SmileWatch");
+        }
+        if (aci_gatt_add_char(s_dis_svc, UUID_TYPE_16, &mod_uuid, 5U, CHAR_PROP_READ, ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_update_char_value(s_dis_svc, ch, 0U, 5U, (const uint8_t *)"SW-V2");
+        }
+        if (aci_gatt_add_char(s_dis_svc, UUID_TYPE_16, &fw_uuid, 5U, CHAR_PROP_READ, ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_update_char_value(s_dis_svc, ch, 0U, 5U, (const uint8_t *)"2.1.0");
+        }
+    }
+
+    /* 3. HRS (0x180D): Heart Rate Service */
+    Service_UUID_t hrs_uuid = { .Service_UUID_16 = 0x180DU };
+    if (aci_gatt_add_service(UUID_TYPE_16, &hrs_uuid, PRIMARY_SERVICE, 4U, &s_hrs_svc) == BLE_STATUS_SUCCESS) {
+        Char_UUID_t hrm_uuid = { .Char_UUID_16 = 0x2A37U };
+        (void)aci_gatt_add_char(s_hrs_svc, UUID_TYPE_16, &hrm_uuid, 2U,
+                                CHAR_PROP_NOTIFY,
+                                ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS,
+                                10U, 0U, &s_hrs_meas_char);
+    }
+
+    /* 4. CTS (0x1805): Current Time Service */
+    Service_UUID_t cts_uuid = { .Service_UUID_16 = 0x1805U };
+    if (aci_gatt_add_service(UUID_TYPE_16, &cts_uuid, PRIMARY_SERVICE, 4U, &s_cts_svc) == BLE_STATUS_SUCCESS) {
+        Char_UUID_t ct_uuid = { .Char_UUID_16 = 0x2A2BU };
+        (void)aci_gatt_add_char(s_cts_svc, UUID_TYPE_16, &ct_uuid, 10U,
+                                CHAR_PROP_READ | CHAR_PROP_WRITE | CHAR_PROP_NOTIFY,
+                                ATTR_PERMISSION_NONE, GATT_NOTIFY_ATTRIBUTE_WRITE,
+                                10U, 1U, &s_cts_time_char);
+    }
+
     s_ble_ready = true;
 }
 
@@ -267,6 +335,18 @@ void BLE_SmileWatch_Poll(uint32_t now_ms)
     uint8_t pkt[20];
     BLE_SmileWatch_PackTelemetry(pkt);
     (void)aci_gatt_update_char_value(s_svc_handle, s_telem_handle, 0U, 20U, pkt);
+
+    const SW_SystemState_t *st = SmileWatch_GetState();
+    if (st != NULL) {
+        if ((s_bas_svc != 0U) && (s_bas_lvl_char != 0U)) {
+            uint8_t bat = st->battery_pct;
+            (void)aci_gatt_update_char_value(s_bas_svc, s_bas_lvl_char, 0U, 1U, &bat);
+        }
+        if ((s_hrs_svc != 0U) && (s_hrs_meas_char != 0U)) {
+            uint8_t hrm[2] = { 0x00U, st->heart_bpm };
+            (void)aci_gatt_update_char_value(s_hrs_svc, s_hrs_meas_char, 0U, 2U, hrm);
+        }
+    }
 }
 
 void BLE_SmileWatch_OnCtsTimeUpdate(uint8_t hours, uint8_t minutes, uint8_t seconds,

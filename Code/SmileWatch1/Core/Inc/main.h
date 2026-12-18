@@ -101,6 +101,10 @@ void Error_Handler(void);
 #define ALS_INT_GPIO_Port       GPIOA
 #define BQ_CHG_Pin              GPIO_PIN_2
 #define BQ_CHG_GPIO_Port        GPIOB
+#define VBAT_ADC_Pin            GPIO_PIN_4
+#define VBAT_ADC_GPIO_Port      GPIOC
+
+uint16_t SmileWatch_ReadVbatMv(void);
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
