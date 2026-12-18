@@ -24,6 +24,29 @@ static uint16_t s_hrs_svc         = 0U;
 static uint16_t s_hrs_meas_char   = 0U;
 static uint16_t s_cts_svc         = 0U;
 static uint16_t s_cts_time_char   = 0U;
+static uint16_t s_hid_svc         = 0U;
+static uint16_t s_hid_report_char = 0U;
+
+/* Consumer Control HID Report Map: bit0=Play/Pause, bit1=Next, bit2=Prev, bit3=Vol+ (Camera) */
+static const uint8_t k_hid_report_map[] = {
+    0x05, 0x0C, /* Usage Page (Consumer) */
+    0x09, 0x01, /* Usage (Consumer Control) */
+    0xA1, 0x01, /* Collection (Application) */
+    0x85, 0x01, /*   Report ID (1) */
+    0x15, 0x00, /*   Logical Minimum (0) */
+    0x25, 0x01, /*   Logical Maximum (1) */
+    0x75, 0x01, /*   Report Size (1) */
+    0x95, 0x04, /*   Report Count (4) */
+    0x09, 0xCD, /*   Usage (Play/Pause) */
+    0x09, 0xB5, /*   Usage (Scan Next Track) */
+    0x09, 0xB6, /*   Usage (Scan Previous Track) */
+    0x09, 0xE9, /*   Usage (Volume Increment -> Camera Shutter) */
+    0x81, 0x02, /*   Input (Data,Var,Abs) */
+    0x75, 0x04, /*   Report Size (4) */
+    0x95, 0x01, /*   Report Count (1) */
+    0x81, 0x03, /*   Input (Const) */
+    0xC0        /* End Collection */
+};
 
 static bool     s_ble_ready       = false;
 static bool     s_ble_connected   = false;
@@ -314,6 +337,35 @@ void BLE_SmileWatch_Init(void)
                                 10U, 1U, &s_cts_time_char);
     }
 
+    /* 5. HID (0x1812): Human Interface Device (Media + Camera Shutter, triggers iOS Bonding) */
+    Service_UUID_t hid_uuid = { .Service_UUID_16 = 0x1812U };
+    if (aci_gatt_add_service(UUID_TYPE_16, &hid_uuid, PRIMARY_SERVICE, 14U, &s_hid_svc) == BLE_STATUS_SUCCESS) {
+        uint16_t ch = 0U, desc = 0U;
+        Char_UUID_t info_uuid  = { .Char_UUID_16 = 0x2A4AU };
+        Char_UUID_t map_uuid   = { .Char_UUID_16 = 0x2A4BU };
+        Char_UUID_t ctrl_uuid  = { .Char_UUID_16 = 0x2A4CU };
+        Char_UUID_t rep_uuid   = { .Char_UUID_16 = 0x2A4DU };
+        Char_UUID_t mode_uuid  = { .Char_UUID_16 = 0x2A4EU };
+        Char_Desc_Uuid_t ref_uuid = { .Char_UUID_16 = 0x2908U };
+        const uint8_t hid_info[4] = { 0x11U, 0x01U, 0x00U, 0x03U };
+        const uint8_t pmode = 0x01U;
+        const uint8_t rep_ref[2] = { 0x01U, 0x01U }; /* Report ID 1, Input */
+
+        if (aci_gatt_add_char(s_hid_svc, UUID_TYPE_16, &info_uuid, 4U, CHAR_PROP_READ, ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_update_char_value(s_hid_svc, ch, 0U, 4U, hid_info);
+        }
+        if (aci_gatt_add_char(s_hid_svc, UUID_TYPE_16, &map_uuid, sizeof(k_hid_report_map), CHAR_PROP_READ, ATTR_PERMISSION_ENCRY_READ, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_update_char_value(s_hid_svc, ch, 0U, sizeof(k_hid_report_map), k_hid_report_map);
+        }
+        (void)aci_gatt_add_char(s_hid_svc, UUID_TYPE_16, &ctrl_uuid, 1U, CHAR_PROP_WRITE_WITHOUT_RESP, ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch);
+        if (aci_gatt_add_char(s_hid_svc, UUID_TYPE_16, &mode_uuid, 1U, CHAR_PROP_READ | CHAR_PROP_WRITE_WITHOUT_RESP, ATTR_PERMISSION_NONE, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &ch) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_update_char_value(s_hid_svc, ch, 0U, 1U, &pmode);
+        }
+        if (aci_gatt_add_char(s_hid_svc, UUID_TYPE_16, &rep_uuid, 1U, CHAR_PROP_READ | CHAR_PROP_NOTIFY, ATTR_PERMISSION_ENCRY_READ, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &s_hid_report_char) == BLE_STATUS_SUCCESS) {
+            (void)aci_gatt_add_char_desc(s_hid_svc, s_hid_report_char, UUID_TYPE_16, &ref_uuid, 2U, 2U, rep_ref, ATTR_PERMISSION_NONE, ATTR_ACCESS_READ_ONLY, GATT_DONT_NOTIFY_EVENTS, 10U, 0U, &desc);
+        }
+    }
+
     s_ble_ready = true;
 }
 
@@ -324,6 +376,14 @@ void BLE_SmileWatch_SetConnected(bool connected)
     if (st != NULL) {
         st->ble_connected = connected;
     }
+}
+
+void BLE_SmileWatch_SendHidMedia(uint8_t key_mask)
+{
+    if (!s_ble_ready || !s_ble_connected || (s_hid_svc == 0U) || (s_hid_report_char == 0U)) return;
+    uint8_t zero = 0x00U;
+    (void)aci_gatt_update_char_value(s_hid_svc, s_hid_report_char, 0U, 1U, &key_mask);
+    (void)aci_gatt_update_char_value(s_hid_svc, s_hid_report_char, 0U, 1U, &zero);
 }
 
 void BLE_SmileWatch_Poll(uint32_t now_ms)

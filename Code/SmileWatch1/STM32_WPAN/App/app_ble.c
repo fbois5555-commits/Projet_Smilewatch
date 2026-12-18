@@ -26,6 +26,12 @@ static const uint8_t k_local_name[] = {
     'S','m','i','l','e','W','a','t','c','h'
 };
 
+static const uint8_t k_svc_uuids[] = {
+    AD_TYPE_16_BIT_SERV_UUID_CMPLT_LIST,
+    0x12U, 0x18U, /* HID Service (0x1812) - enables iOS/Android native Settings pairing */
+    0x0FU, 0x18U  /* Battery Service (0x180F) */
+};
+
 static void Ble_Hci_Gap_Gatt_Init(void);
 static void Adv_Request(void);
 static void Ble_Tl_Init(void);
@@ -138,6 +144,17 @@ static void Ble_Hci_Gap_Gatt_Init(void)
                        &gap_svc_handle, &dev_name_handle, &appearance_handle);
     (void)aci_gatt_update_char_value(gap_svc_handle, dev_name_handle, 0U, sizeof(dev_name) - 1U, dev_name);
     (void)aci_gatt_update_char_value(gap_svc_handle, appearance_handle, 0U, 2U, (uint8_t *)&appearance);
+
+    /* Enable Just-Works BLE Bonding so iPhone & Android remember SmileWatch */
+    (void)aci_gap_set_io_capability(IO_CAP_NO_INPUT_NO_OUTPUT);
+    (void)aci_gap_set_authentication_requirement(BONDING,
+                                                 MITM_PROTECTION_NOT_REQUIRED,
+                                                 0x01U, /* LE Secure Connections supported */
+                                                 KEYPRESS_NOT_SUPPORTED,
+                                                 7U, 16U,
+                                                 USE_FIXED_PIN_FOR_PAIRING_FORBIDDEN,
+                                                 111111UL,
+                                                 GAP_PUBLIC_ADDR);
 }
 
 static void Adv_Request(void)
@@ -149,7 +166,9 @@ static void Adv_Request(void)
                                    NO_WHITE_LIST_USE,
                                    sizeof(k_local_name),
                                    k_local_name,
-                                   0U, NULL, 0U, 0U);
+                                   sizeof(k_svc_uuids),
+                                   k_svc_uuids,
+                                   0U, 0U);
 }
 
 SVCCTL_UserEvtFlowStatus_t SVCCTL_App_Notification(void *p_Pckt)

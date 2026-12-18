@@ -7,6 +7,7 @@
   */
 
 #include "smilewatch_ui.h"
+#include "ble_smilewatch.h"
 #include "sensors_driver.h"
 #include "flash_storage.h"
 #include <stdio.h>
@@ -1146,9 +1147,13 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
             if ((st->nav_menu_idx == 0U) && (evt == SW_BTN_EVT_2H_SHORT)) {
                 st->notif_unread = 0U;
             } else if (st->nav_menu_idx == 2U) {
-                if (evt == SW_BTN_EVT_2H_SHORT) st->media_playing = !st->media_playing;
+                if (evt == SW_BTN_EVT_2H_SHORT) {
+                    st->media_playing = !st->media_playing;
+                    BLE_SmileWatch_SendHidMedia(0x01U); /* HID Play/Pause */
+                }
             } else if ((st->nav_menu_idx == 3U) && (evt == SW_BTN_EVT_2H_SHORT)) {
                 st->hid_shots++;
+                BLE_SmileWatch_SendHidMedia(0x08U); /* HID Vol+ -> Camera Shutter */
             } else if ((st->nav_menu_idx == 5U) && (evt == SW_BTN_EVT_2H_SHORT)) {
                 st->nav_active = !st->nav_active;
             } else if (st->nav_menu_idx == 6U) {
