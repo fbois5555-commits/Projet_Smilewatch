@@ -178,7 +178,7 @@ SVCCTL_UserEvtFlowStatus_t SVCCTL_App_Notification(void *p_Pckt)
     switch (p_evt->evt) {
         case HCI_DISCONNECTION_COMPLETE_EVT_CODE:
             s_conn_handle = 0xFFFFU;
-            BLE_SmileWatch_SetConnected(false);
+            BLE_SmileWatch_OnConnChanged(false, 0xFFFFU);
             Adv_Request();
             break;
 
@@ -189,7 +189,16 @@ SVCCTL_UserEvtFlowStatus_t SVCCTL_App_Notification(void *p_Pckt)
                 hci_le_connection_complete_event_rp0 *p_conn =
                     (hci_le_connection_complete_event_rp0 *)p_meta->data;
                 s_conn_handle = p_conn->Connection_Handle;
-                BLE_SmileWatch_SetConnected(true);
+                BLE_SmileWatch_OnConnChanged(true, s_conn_handle);
+            }
+            break;
+        }
+
+        case HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE:
+        {
+            evt_blecore_aci *p_aci = (evt_blecore_aci *)p_evt->data;
+            if (p_aci->ecode == ACI_GAP_PAIRING_COMPLETE_VSEVT_CODE) {
+                BLE_SmileWatch_OnPaired();
             }
             break;
         }

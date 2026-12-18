@@ -50,7 +50,32 @@ static const uint8_t k_hid_report_map[] = {
 
 static bool     s_ble_ready       = false;
 static bool     s_ble_connected   = false;
+static uint16_t s_conn_handle     = 0xFFFFU;
+static uint32_t s_conn_ms         = 0U;
 static uint32_t s_last_notify_ms  = 0U;
+
+typedef enum {
+    CLI_IDLE = 0,
+    CLI_WAIT_START,
+    CLI_DISC_CTS_SVC,
+    CLI_DISC_CTS_CHAR,
+    CLI_READ_CTS,
+    CLI_DISC_ANCS_SVC,
+    CLI_DISC_ANCS_CHARS,
+    CLI_SUB_ANCS_DS,
+    CLI_SUB_ANCS_NS,
+    CLI_READY
+} SW_BleClientState_t;
+
+static SW_BleClientState_t s_cli_state = CLI_IDLE;
+static uint16_t s_cts_s = 0U, s_cts_e = 0U, s_cts_val = 0U;
+static uint16_t s_ancs_s = 0U, s_ancs_e = 0U;
+static uint16_t s_ancs_ns = 0U, s_ancs_cp = 0U, s_ancs_ds = 0U;
+
+static const uint8_t k_ancs_svc_uuid[16] = {0xD0,0x00,0x2D,0x12,0x1E,0x4B,0x0F,0xA4,0x99,0x4E,0xCE,0xB5,0x31,0xF4,0x05,0x79};
+static const uint8_t k_ancs_ns_uuid[16]  = {0xBD,0x1D,0xA2,0x99,0xE6,0x25,0x58,0x8C,0xD9,0x42,0x01,0x63,0x0D,0x12,0xBF,0x9F};
+static const uint8_t k_ancs_cp_uuid[16]  = {0xD9,0xD9,0xAA,0xFD,0xBD,0x9B,0x21,0x98,0xA8,0x49,0xE1,0x45,0xF3,0xD8,0xD1,0x69};
+static const uint8_t k_ancs_ds_uuid[16]  = {0xFB,0x7B,0x7C,0xCE,0x6A,0xB3,0x44,0xBE,0xB5,0x4B,0xD6,0x24,0xE9,0xC6,0xEA,0x22};
 
 static void BLE_SmileWatch_PackTelemetry(uint8_t out[20])
 {
@@ -208,6 +233,97 @@ static void BLE_SmileWatch_HandleCommand(const uint8_t *data, uint16_t len, uint
     }
 }
 
+static void BLE_SmileWatch_ClientStep(void)
+{
+    if (!s_ble_connected || (s_conn_handle == 0xFFFFU)) {
+        s_cli_state = CLI_IDLE;
+        return;
+    }
+    switch (s_cli_state) {
+        case CLI_DISC_CTS_SVC: {
+            UUID_t u = { .UUID_16 = 0x1805U };
+            s_cts_s = 0U; s_cts_e = 0U; s_cts_val = 0U;
+            if (aci_gatt_disc_primary_service_by_uuid(s_conn_handle, UUID_TYPE_16, &u) != BLE_STATUS_SUCCESS) {
+                s_cli_state = CLI_DISC_ANCS_SVC;
+                BLE_SmileWatch_ClientStep();
+            }
+            break;
+        }
+        case CLI_DISC_CTS_CHAR: {
+            UUID_t u = { .UUID_16 = 0x2A2BU };
+            if (aci_gatt_disc_char_by_uuid(s_conn_handle, s_cts_s, s_cts_e, UUID_TYPE_16, &u) != BLE_STATUS_SUCCESS) {
+                s_cli_state = CLI_DISC_ANCS_SVC;
+                BLE_SmileWatch_ClientStep();
+            }
+            break;
+        }
+        case CLI_READ_CTS:
+            if (aci_gatt_read_char_value(s_conn_handle, s_cts_val) != BLE_STATUS_SUCCESS) {
+                s_cli_state = CLI_DISC_ANCS_SVC;
+                BLE_SmileWatch_ClientStep();
+            }
+            break;
+        case CLI_DISC_ANCS_SVC: {
+            UUID_t u;
+            memcpy(u.UUID_128, k_ancs_svc_uuid, 16U);
+            s_ancs_s = 0U; s_ancs_e = 0U;
+            s_ancs_ns = 0U; s_ancs_cp = 0U; s_ancs_ds = 0U;
+            if (aci_gatt_disc_primary_service_by_uuid(s_conn_handle, UUID_TYPE_128, &u) != BLE_STATUS_SUCCESS) {
+                s_cli_state = CLI_READY;
+            }
+            break;
+        }
+        case CLI_DISC_ANCS_CHARS:
+            if (aci_gatt_disc_all_char_of_service(s_conn_handle, s_ancs_s, s_ancs_e) != BLE_STATUS_SUCCESS) {
+                s_cli_state = CLI_READY;
+            }
+            break;
+        case CLI_SUB_ANCS_DS: {
+            const uint8_t en[2] = {0x01U, 0x00U};
+            if ((s_ancs_ds == 0U) || (aci_gatt_write_char_desc(s_conn_handle, (uint16_t)(s_ancs_ds + 1U), 2U, en) != BLE_STATUS_SUCCESS)) {
+                s_cli_state = CLI_SUB_ANCS_NS;
+                BLE_SmileWatch_ClientStep();
+            }
+            break;
+        }
+        case CLI_SUB_ANCS_NS: {
+            const uint8_t en[2] = {0x01U, 0x00U};
+            if ((s_ancs_ns == 0U) || (aci_gatt_write_char_desc(s_conn_handle, (uint16_t)(s_ancs_ns + 1U), 2U, en) != BLE_STATUS_SUCCESS)) {
+                s_cli_state = CLI_READY;
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+static void BLE_SmileWatch_ParseAncsData(const uint8_t *d, uint16_t len)
+{
+    /* Data Source response: [0]=0x00, [1..4]=UID, then [attr_id, len_lo, len_hi, bytes...] */
+    if ((len < 8U) || (d[0] != 0x00U)) return;
+    char title[16] = "NOTIF";
+    char body[42]  = "";
+    uint16_t pos = 5U;
+    while ((pos + 3U) <= len) {
+        uint8_t aid = d[pos];
+        uint16_t alen = (uint16_t)d[pos + 1U] | ((uint16_t)d[pos + 2U] << 8U);
+        pos += 3U;
+        if ((pos + alen) > len) break;
+        if (aid == 0x01U) {
+            uint16_t cp = (alen < sizeof(title) - 1U) ? alen : (uint16_t)(sizeof(title) - 1U);
+            memcpy(title, &d[pos], cp);
+            title[cp] = '\0';
+        } else if (aid == 0x03U) {
+            uint16_t cp = (alen < sizeof(body) - 1U) ? alen : (uint16_t)(sizeof(body) - 1U);
+            memcpy(body, &d[pos], cp);
+            body[cp] = '\0';
+        }
+        pos += alen;
+    }
+    SmileWatch_PushNotification(title, body[0] ? body : title, HAL_GetTick());
+}
+
 static SVCCTL_EvtAckStatus_t BLE_SmileWatch_EventHandler(void *pckt)
 {
     hci_event_pckt *event_pckt = (hci_event_pckt *)(((hci_uart_pckt *)pckt)->data);
@@ -216,33 +332,126 @@ static SVCCTL_EvtAckStatus_t BLE_SmileWatch_EventHandler(void *pckt)
     }
 
     evt_blecore_aci *blecore_evt = (evt_blecore_aci *)event_pckt->data;
-    if (blecore_evt->ecode != ACI_GATT_ATTRIBUTE_MODIFIED_VSEVT_CODE) {
+
+    /* 1. Local GATT Server writes */
+    if (blecore_evt->ecode == ACI_GATT_ATTRIBUTE_MODIFIED_VSEVT_CODE) {
+        aci_gatt_attribute_modified_event_rp0 *attr_mod =
+            (aci_gatt_attribute_modified_event_rp0 *)blecore_evt->data;
+
+        if (attr_mod->Attr_Handle == (uint16_t)(s_time_handle + 1U)) {
+            if (attr_mod->Attr_Data_Length >= 6U) {
+                const uint8_t *d = attr_mod->Attr_Data;
+                BLE_SmileWatch_OnCtsTimeUpdate(d[0], d[1], d[2], d[3], d[4], (int8_t)d[5]);
+            }
+            return SVCCTL_EvtAckFlowEnable;
+        }
+        if (attr_mod->Attr_Handle == (uint16_t)(s_cmd_handle + 1U)) {
+            BLE_SmileWatch_HandleCommand(attr_mod->Attr_Data, attr_mod->Attr_Data_Length, HAL_GetTick());
+            return SVCCTL_EvtAckFlowEnable;
+        }
+        if ((s_cts_time_char != 0U) && (attr_mod->Attr_Handle == (uint16_t)(s_cts_time_char + 1U))) {
+            if (attr_mod->Attr_Data_Length >= 7U) {
+                const uint8_t *d = attr_mod->Attr_Data;
+                BLE_SmileWatch_OnCtsTimeUpdate(d[4], d[5], d[6], d[3], d[2], 2);
+            }
+            return SVCCTL_EvtAckFlowEnable;
+        }
         return SVCCTL_EvtNotAck;
     }
 
-    aci_gatt_attribute_modified_event_rp0 *attr_mod =
-        (aci_gatt_attribute_modified_event_rp0 *)blecore_evt->data;
+    /* 2. Remote Phone GATT Client responses (CTS + ANCS) */
+    if (s_cli_state == CLI_IDLE) return SVCCTL_EvtNotAck;
 
-    if (attr_mod->Attr_Handle == (uint16_t)(s_time_handle + 1U)) {
-        if (attr_mod->Attr_Data_Length >= 6U) {
-            const uint8_t *d = attr_mod->Attr_Data;
-            BLE_SmileWatch_OnCtsTimeUpdate(d[0], d[1], d[2], d[3], d[4], (int8_t)d[5]);
+    switch (blecore_evt->ecode) {
+        case ACI_ATT_FIND_BY_TYPE_VALUE_RESP_VSEVT_CODE: {
+            aci_att_find_by_type_value_resp_event_rp0 *r =
+                (aci_att_find_by_type_value_resp_event_rp0 *)blecore_evt->data;
+            if (r->Num_of_Handle_Pair > 0U) {
+                if (s_cli_state == CLI_DISC_CTS_SVC) {
+                    s_cts_s = r->Attribute_Group_Handle_Pair[0].Found_Attribute_Handle;
+                    s_cts_e = r->Attribute_Group_Handle_Pair[0].Group_End_Handle;
+                } else if (s_cli_state == CLI_DISC_ANCS_SVC) {
+                    s_ancs_s = r->Attribute_Group_Handle_Pair[0].Found_Attribute_Handle;
+                    s_ancs_e = r->Attribute_Group_Handle_Pair[0].Group_End_Handle;
+                }
+            }
+            return SVCCTL_EvtAckFlowEnable;
         }
-        return SVCCTL_EvtAckFlowEnable;
-    }
 
-    if (attr_mod->Attr_Handle == (uint16_t)(s_cmd_handle + 1U)) {
-        BLE_SmileWatch_HandleCommand(attr_mod->Attr_Data, attr_mod->Attr_Data_Length, HAL_GetTick());
-        return SVCCTL_EvtAckFlowEnable;
-    }
-
-    if ((s_cts_time_char != 0U) && (attr_mod->Attr_Handle == (uint16_t)(s_cts_time_char + 1U))) {
-        if (attr_mod->Attr_Data_Length >= 7U) {
-            const uint8_t *d = attr_mod->Attr_Data;
-            /* SIG Current Time (0x2A2B): [0..1]=year, [2]=month, [3]=day, [4]=hour, [5]=min, [6]=sec */
-            BLE_SmileWatch_OnCtsTimeUpdate(d[4], d[5], d[6], d[3], d[2], 2);
+        case ACI_ATT_READ_BY_TYPE_RESP_VSEVT_CODE: {
+            aci_att_read_by_type_resp_event_rp0 *r =
+                (aci_att_read_by_type_resp_event_rp0 *)blecore_evt->data;
+            uint8_t plen = r->Handle_Value_Pair_Length;
+            if (plen >= 7U) {
+                for (uint16_t off = 0U; (off + plen) <= r->Data_Length; off += plen) {
+                    const uint8_t *p = &r->Handle_Value_Pair_Data[off];
+                    uint16_t val_h = (uint16_t)p[3] | ((uint16_t)p[4] << 8U);
+                    if (s_cli_state == CLI_DISC_CTS_CHAR) {
+                        s_cts_val = val_h;
+                    } else if ((s_cli_state == CLI_DISC_ANCS_CHARS) && (plen >= 21U)) {
+                        if (memcmp(&p[5], k_ancs_ns_uuid, 16U) == 0) s_ancs_ns = val_h;
+                        else if (memcmp(&p[5], k_ancs_cp_uuid, 16U) == 0) s_ancs_cp = val_h;
+                        else if (memcmp(&p[5], k_ancs_ds_uuid, 16U) == 0) s_ancs_ds = val_h;
+                    }
+                }
+            }
+            return SVCCTL_EvtAckFlowEnable;
         }
-        return SVCCTL_EvtAckFlowEnable;
+
+        case ACI_ATT_READ_RESP_VSEVT_CODE: {
+            aci_att_read_resp_event_rp0 *r = (aci_att_read_resp_event_rp0 *)blecore_evt->data;
+            if ((s_cli_state == CLI_READ_CTS) && (r->Event_Data_Length >= 7U)) {
+                const uint8_t *d = r->Attribute_Value;
+                BLE_SmileWatch_OnCtsTimeUpdate(d[4], d[5], d[6], d[3], d[2], 2);
+            }
+            return SVCCTL_EvtAckFlowEnable;
+        }
+
+        case ACI_GATT_PROC_COMPLETE_VSEVT_CODE: {
+            if (s_cli_state == CLI_DISC_CTS_SVC) {
+                s_cli_state = (s_cts_s != 0U) ? CLI_DISC_CTS_CHAR : CLI_DISC_ANCS_SVC;
+            } else if (s_cli_state == CLI_DISC_CTS_CHAR) {
+                s_cli_state = (s_cts_val != 0U) ? CLI_READ_CTS : CLI_DISC_ANCS_SVC;
+            } else if (s_cli_state == CLI_READ_CTS) {
+                s_cli_state = CLI_DISC_ANCS_SVC;
+            } else if (s_cli_state == CLI_DISC_ANCS_SVC) {
+                s_cli_state = (s_ancs_s != 0U) ? CLI_DISC_ANCS_CHARS : CLI_READY;
+            } else if (s_cli_state == CLI_DISC_ANCS_CHARS) {
+                s_cli_state = (s_ancs_ns != 0U) ? CLI_SUB_ANCS_DS : CLI_READY;
+            } else if (s_cli_state == CLI_SUB_ANCS_DS) {
+                s_cli_state = CLI_SUB_ANCS_NS;
+            } else if (s_cli_state == CLI_SUB_ANCS_NS) {
+                s_cli_state = CLI_READY;
+            }
+            BLE_SmileWatch_ClientStep();
+            return SVCCTL_EvtAckFlowEnable;
+        }
+
+        case ACI_GATT_NOTIFICATION_VSEVT_CODE: {
+            aci_gatt_notification_event_rp0 *n = (aci_gatt_notification_event_rp0 *)blecore_evt->data;
+            if ((n->Attribute_Handle == s_ancs_ns) && (n->Attribute_Value_Length >= 8U)) {
+                /* EventID == 0 (Added) -> GetNotificationAttributes (Title + Message) */
+                if ((n->Attribute_Value[0] == 0x00U) && (s_ancs_cp != 0U)) {
+                    uint8_t req[10] = {
+                        0x00U,
+                        n->Attribute_Value[4], n->Attribute_Value[5],
+                        n->Attribute_Value[6], n->Attribute_Value[7],
+                        0x01U, 16U, 0x00U, /* Title max 16 */
+                        0x03U, 40U         /* Message max 40 (note: 11 bytes total if len_hi included) */
+                    };
+                    uint8_t req11[11];
+                    memcpy(req11, req, 10U);
+                    req11[10] = 0x00U;
+                    (void)aci_gatt_write_char_value(s_conn_handle, s_ancs_cp, 11U, req11);
+                }
+            } else if (n->Attribute_Handle == s_ancs_ds) {
+                BLE_SmileWatch_ParseAncsData(n->Attribute_Value, n->Attribute_Value_Length);
+            }
+            return SVCCTL_EvtAckFlowEnable;
+        }
+
+        default:
+            break;
     }
 
     return SVCCTL_EvtNotAck;
@@ -378,6 +587,22 @@ void BLE_SmileWatch_SetConnected(bool connected)
     }
 }
 
+void BLE_SmileWatch_OnConnChanged(bool connected, uint16_t conn_handle)
+{
+    s_conn_handle = connected ? conn_handle : 0xFFFFU;
+    s_conn_ms = HAL_GetTick();
+    s_cli_state = connected ? CLI_WAIT_START : CLI_IDLE;
+    BLE_SmileWatch_SetConnected(connected);
+}
+
+void BLE_SmileWatch_OnPaired(void)
+{
+    if (s_ble_connected && (s_conn_handle != 0xFFFFU)) {
+        s_cli_state = CLI_DISC_CTS_SVC;
+        BLE_SmileWatch_ClientStep();
+    }
+}
+
 void BLE_SmileWatch_SendHidMedia(uint8_t key_mask)
 {
     if (!s_ble_ready || !s_ble_connected || (s_hid_svc == 0U) || (s_hid_report_char == 0U)) return;
@@ -389,6 +614,10 @@ void BLE_SmileWatch_SendHidMedia(uint8_t key_mask)
 void BLE_SmileWatch_Poll(uint32_t now_ms)
 {
     if (!s_ble_ready) return;
+    if ((s_cli_state == CLI_WAIT_START) && ((now_ms - s_conn_ms) >= 1500UL)) {
+        s_cli_state = CLI_DISC_CTS_SVC;
+        BLE_SmileWatch_ClientStep();
+    }
     if ((now_ms - s_last_notify_ms) < 500UL) return;
     s_last_notify_ms = now_ms;
 
