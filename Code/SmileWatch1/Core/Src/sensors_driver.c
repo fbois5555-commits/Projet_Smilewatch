@@ -322,9 +322,6 @@ void Sensors_Poll(I2C_HandleTypeDef *hi2c,
                 if (lux > 65000UL) lux = 65000UL;
                 out->ambient_lux = (uint16_t)lux;
                 out->als_valid = true;
-
-                uint8_t contrast = (lux < 15UL) ? 0x35U : (lux < 200UL) ? 0x80U : 0xCFU;
-                OLED_SetContrast(hi2c, contrast);
             }
         }
     }

@@ -368,21 +368,31 @@ static void UX_RenderSante(const SW_SystemState_t *st)
             } else {
                 (void)snprintf(buf, sizeof(buf), "%uH%02u", st->sleep_min / 60U, st->sleep_min % 60U);
                 OLED_DrawStr(14, 16, buf, 2, 1);
-                (void)snprintf(buf, sizeof(buf), "SCORE %u  S2:20M", st->sleep_score);
-                OLED_DrawStr(2, 37, buf, 1, 1);
+                (void)snprintf(buf, sizeof(buf), "SC %u  S1:20M", st->sleep_score);
+                OLED_DrawStr(4, 37, buf, 1, 1);
             }
             break;
 
-        case 5U: { /* Respiration / Coherence 5s/5s */
-            bool inh = (st->breath_phase_sec < 5U);
-            uint8_t ph = (uint8_t)(st->breath_phase_sec % 5U);
-            int16_t bw = inh ? (int16_t)(14 + ph * 15) : (int16_t)(74 - ph * 15);
-            UX_DrawHeaderRight("RESPIRER", "5S/5S");
-            OLED_DrawStr(14, 16, inh ? "INSPIRER" : "EXPIRER ", 1, 1);
-            OLED_DrawRoundRect(6, 26, 76, 6, 2, 1);
-            OLED_FillRoundRect(7, 27, bw, 4, 1, 1);
-            (void)snprintf(buf, sizeof(buf), "%u BPM", st->heart_bpm);
-            OLED_DrawStr(24, 37, buf, 1, 1);
+        case 5U: { /* Respiration / Coherence 5s/5s (5 min) */
+            if (st->breath_rem_sec > 0U) {
+                bool inh = (st->breath_phase_sec < 5U);
+                uint8_t ph = (uint8_t)(st->breath_phase_sec % 5U);
+                int16_t bw = inh ? (int16_t)(14 + ph * 15) : (int16_t)(74 - ph * 15);
+                char rbuf[8];
+                (void)snprintf(rbuf, sizeof(rbuf), "%02u:%02u",
+                               st->breath_rem_sec / 60U, st->breath_rem_sec % 60U);
+                UX_DrawHeaderRight("RESPIRER", rbuf);
+                OLED_DrawStr(18, 16, inh ? "INSPIRER" : "EXPIRER ", 1, 1);
+                OLED_DrawRoundRect(6, 26, 76, 6, 2, 1);
+                OLED_FillRoundRect(7, 27, bw, 4, 1, 1);
+                (void)snprintf(buf, sizeof(buf), "%uB  S1:STOP", st->heart_bpm);
+                OLED_DrawStr(4, 37, buf, 1, 1);
+            } else {
+                UX_DrawHeaderRight("RESPIRER", "5 MIN");
+                OLED_DrawStr(8, 17, "COHERENCE", 1, 1);
+                OLED_DrawStr(16, 27, "5S / 5S", 1, 1);
+                OLED_DrawStr(4, 37, "S1:LANCER 5M", 1, 1);
+            }
             break;
         }
         default:
@@ -1072,6 +1082,10 @@ void SmileWatch_HandleButtonEvent(SW_ButtonEvent_t evt, uint32_t now_ms)
                 SmileWatch_UpdatePhysioEngine(true, now_ms);
             } else if ((st->nav_menu_idx == 4U) && (evt == SW_BTN_EVT_2H_SHORT)) {
                 SmileWatch_StartNapTimer((st->nap_rem_sec > 0U) ? 0U : 20U, now_ms);
+            } else if ((st->nav_menu_idx == 5U) && (evt == SW_BTN_EVT_2H_SHORT)) {
+                st->breath_rem_sec = (st->breath_rem_sec > 0U) ? 0U : 300U;
+                st->breath_phase_sec = 0U;
+                SmileWatch_TriggerHaptic(now_ms, 50U);
             }
             break;
 

@@ -248,6 +248,7 @@ typedef struct {
     uint8_t            tabata_round;           /* 1..8 rounds */
     uint8_t            tabata_sec_left;        /* Countdown 20..1 / 10..1 */
     uint8_t            breath_phase_sec;       /* 0..9 (0..4=INSPIR, 5..9=EXPIR) */
+    uint16_t           breath_rem_sec;         /* 5-min guided breathing countdown */
     bool               hrr_active;             /* 60s post-workout HRR measurement */
     uint8_t            hrr_sec_left;           /* 60..0 countdown */
     uint8_t            hrr_start_bpm;          /* BPM at workout stop */

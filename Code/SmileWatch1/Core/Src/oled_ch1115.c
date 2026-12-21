@@ -107,12 +107,12 @@ void OLED_PowerOn(void)
 {
     /* Enable Q2/Q1 high-side switch (/Ecran/GPIO_EC on PD7) */
     HAL_GPIO_WritePin(OLED_PWR_EN_GPIO_Port, OLED_PWR_EN_Pin, GPIO_PIN_SET);
-    HAL_Delay(5U);
+    HAL_Delay(25U);
     /* Hardware Reset pulse on /Ecran/RES (PB4) */
     HAL_GPIO_WritePin(OLED_RES_GPIO_Port, OLED_RES_Pin, GPIO_PIN_RESET);
-    HAL_Delay(10U);
+    HAL_Delay(15U);
     HAL_GPIO_WritePin(OLED_RES_GPIO_Port, OLED_RES_Pin, GPIO_PIN_SET);
-    HAL_Delay(10U);
+    HAL_Delay(20U);
     s_oled_powered = true;
 }
 
@@ -148,15 +148,14 @@ void OLED_Init(I2C_HandleTypeDef *hi2c)
         0xDAU, 0x12U,/* COM pins hardware configuration */
         0xDBU, 0x40U,/* VCOMH deselect level */
         0xADU, 0x8BU,/* CH1115 DC-DC Charge Pump Enable (7.5V internal) */
-        0x32U,       /* Pump voltage 7.4V..8.0V */
-        0xAFU        /* Display ON */
+        0x32U        /* Pump voltage 7.4V..8.0V (Display stays OFF until GDDRAM cleared) */
     };
 
     for (uint32_t i = 0U; i < sizeof(init_cmds); i++) {
         OLED_WriteCmd(hi2c, init_cmds[i]);
     }
 
-    /* Clear full 128x64 CH1115 GDDRAM to avoid uninitialized checkerboard margins */
+    /* Clear full 128x64 CH1115 GDDRAM before turning Display ON */
     uint8_t zero_row[129];
     zero_row[0] = 0x40U;
     memset(&zero_row[1], 0, 128U);
@@ -169,6 +168,10 @@ void OLED_Init(I2C_HandleTypeDef *hi2c)
 
     OLED_Clear();
     OLED_Flush(hi2c);
+    HAL_Delay(25U); /* Allow internal DC-DC charge pump (0xAD/0x8B) to settle */
+    OLED_WriteCmd(hi2c, 0xA4U); /* Display follows RAM (never All-ON) */
+    OLED_WriteCmd(hi2c, 0xA6U); /* Normal non-inverted */
+    OLED_WriteCmd(hi2c, 0xAFU); /* Display ON only after GDDRAM is clean */
 }
 
 void OLED_SetContrast(I2C_HandleTypeDef *hi2c, uint8_t contrast)

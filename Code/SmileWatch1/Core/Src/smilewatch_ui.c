@@ -697,6 +697,7 @@ void SmileWatch_Init(I2C_HandleTypeDef *hi2c)
     s_state.tabata_round            = 1U;
     s_state.tabata_sec_left         = 20U;
     s_state.breath_phase_sec        = 0U;
+    s_state.breath_rem_sec          = 0U;
     s_state.hrr_active              = false;
     s_state.hrr_sec_left            = 0U;
     s_state.hrr_start_bpm           = 0U;
@@ -1143,9 +1144,9 @@ void SmileWatch_LoopTask(uint32_t now_ms)
     if (sample.als_valid) {
         s_state.ambient_lux = sample.ambient_lux;
         if (s_state.display_awake && s_state.auto_brightness_enabled) {
-            uint8_t target_c = (s_state.ambient_lux < 15U) ? 35U :
-                               (s_state.ambient_lux < 80U) ? 100U :
-                               (s_state.ambient_lux < 400U) ? 185U : 255U;
+            uint8_t target_c = (s_state.ambient_lux < 10U) ? 8U :
+                               (s_state.ambient_lux < 60U) ? 45U :
+                               (s_state.ambient_lux < 250U) ? 130U : 255U;
             if (target_c != s_state.oled_contrast) {
                 s_state.oled_contrast = target_c;
                 OLED_SetContrast(s_hi2c, target_c);
@@ -1319,8 +1320,22 @@ void SmileWatch_LoopTask(uint32_t now_ms)
                 }
             }
         }
-        /* Guided Coherence Breathing 5s Inhale / 5s Exhale on YOGA (9) */
-        if ((s_state.current_screen == SW_SCREEN_SPORT) && (s_state.sub_view == 1U) && (s_state.sport_type == 9U)) {
+        /* Guided Coherence Breathing 5s Inhale / 5s Exhale (5-min session or Yoga) */
+        if (s_state.breath_rem_sec > 0U) {
+            s_state.breath_rem_sec--;
+            s_state.breath_phase_sec = (uint8_t)((s_state.breath_phase_sec + 1U) % 10U);
+            if (s_state.breath_rem_sec == 0U) {
+                if (!SmileWatch_IsNightQuiet()) {
+                    Sensors_PlayHaptic(s_hi2c, 16U);
+                    SmileWatch_TriggerHaptic(now_ms, 250U);
+                }
+            } else if ((s_state.breath_phase_sec == 0U) || (s_state.breath_phase_sec == 5U)) {
+                if (!SmileWatch_IsNightQuiet()) {
+                    Sensors_PlayHaptic(s_hi2c, 1U);
+                    SmileWatch_TriggerHaptic(now_ms, 20U);
+                }
+            }
+        } else if ((s_state.current_screen == SW_SCREEN_SPORT) && (s_state.sub_view == 1U) && (s_state.sport_type == 9U)) {
             s_state.breath_phase_sec = (uint8_t)((s_state.breath_phase_sec + 1U) % 10U);
             if ((s_state.breath_phase_sec == 0U) || (s_state.breath_phase_sec == 5U)) {
                 Sensors_PlayHaptic(s_hi2c, 1U);
