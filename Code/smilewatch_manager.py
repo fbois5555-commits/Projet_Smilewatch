@@ -6,6 +6,7 @@ Usage:
 
 import asyncio
 import json
+import secrets
 import sys
 import threading
 import time
@@ -14,6 +15,11 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from bleak import BleakClient, BleakScanner
+
+ALLOWED_HOST = "127.0.0.1:8765"
+ALLOWED_ORIGIN = f"http://{ALLOWED_HOST}"
+CSRF_TOKEN = secrets.token_urlsafe(24)
+MAX_POST_BYTES = 65536
 
 CHAR_TELEM_UUID = "534d5731-0001-4c45-8000-00805f9b34fb"
 CHAR_TIME_UUID  = "534d5732-0001-4c45-8000-00805f9b34fb"
@@ -385,7 +391,7 @@ function renderSports() {
 }
 
 async function post(url, body={}) {
-  await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  await fetch(url, {method:"POST", headers:{"Content-Type":"application/json","X-SW-Token":"__CSRF_TOKEN__"}, body:JSON.stringify(body)});
   refresh();
 }
 function cmd(bytes, msg) { post("/api/cmd", {bytes, msg}); }
@@ -438,25 +444,60 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def _send_json(self, code, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if self.path == "/api/state":
             with state_lock:
-                body = json.dumps(app_state).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(body)
+                snapshot = dict(app_state)
+            self._send_json(200, snapshot)
         else:
-            body = HTML_PAGE.encode("utf-8")
+            body = HTML_PAGE.replace("__CSRF_TOKEN__", CSRF_TOKEN).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
+        origin = self.headers.get("Origin")
+        if origin and origin != ALLOWED_ORIGIN:
+            self._send_json(403, {"ok": False, "error": "invalid origin"})
+            return
+        if self.headers.get("Host") != ALLOWED_HOST:
+            self._send_json(403, {"ok": False, "error": "invalid host"})
+            return
+        token = self.headers.get("X-SW-Token", "")
+        if not secrets.compare_digest(token, CSRF_TOKEN):
+            self._send_json(403, {"ok": False, "error": "invalid token"})
+            return
+        ctype = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            self._send_json(415, {"ok": False, "error": "expected application/json"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_json(400, {"ok": False, "error": "invalid content-length"})
+            return
+        if length < 0 or length > MAX_POST_BYTES:
+            self._send_json(413, {"ok": False, "error": "payload too large"})
+            return
         raw = self.rfile.read(length) if length else b"{}"
-        data = json.loads(raw.decode("utf-8") or "{}")
+        try:
+            data = json.loads(raw.decode("utf-8") or "{}")
+        except Exception:
+            self._send_json(400, {"ok": False, "error": "invalid json"})
+            return
+        if not isinstance(data, dict):
+            self._send_json(400, {"ok": False, "error": "expected json object"})
+            return
         if self.path == "/api/connect":
             ble_loop.call_soon_threadsafe(cmd_queue.put_nowait, {"action": "connect"})
         elif self.path == "/api/sync_time":
@@ -465,10 +506,10 @@ class Handler(BaseHTTPRequestHandler):
             ble_loop.call_soon_threadsafe(cmd_queue.put_nowait, {"action": "cmd", **data})
         elif self.path == "/api/ota":
             ble_loop.call_soon_threadsafe(cmd_queue.put_nowait, {"action": "ota"})
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
-        self.wfile.write(b'{"ok":true}')
+        else:
+            self._send_json(404, {"ok": False, "error": "not found"})
+            return
+        self._send_json(200, {"ok": True})
 
 
 def start_ble_thread():

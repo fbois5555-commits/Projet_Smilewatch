@@ -333,7 +333,9 @@ function logWeb(msg) {
   const el = document.getElementById('web-log');
   if (!el) return;
   const ts = new Date().toLocaleTimeString('fr-FR');
-  el.innerHTML = `[${ts}] ${msg}<br>` + el.innerHTML;
+  const line = document.createElement('div');
+  line.textContent = `[${ts}] ${String(msg ?? '')}`;
+  el.prepend(line);
 }
 
 function loadConfig() {
@@ -717,7 +719,15 @@ function autoAdjustProgramLoad() {
 function renderProgramList() {
   const el = document.getElementById('prog-list');
   if (!el) return;
-  el.innerHTML = workoutProgram.map((p, i) => `${i + 1}. <strong>${p.ex}</strong> [${p.imu}] (${p.target})`).join(' • ');
+  el.textContent = '';
+  workoutProgram.forEach((p, i) => {
+    if (i > 0) el.appendChild(document.createTextNode(' • '));
+    el.appendChild(document.createTextNode(`${i + 1}. `));
+    const strong = document.createElement('strong');
+    strong.textContent = String(p.ex ?? '');
+    el.appendChild(strong);
+    el.appendChild(document.createTextNode(` [${String(p.imu ?? '')}] (${String(p.target ?? '')})`));
+  });
 }
 
 function addProgramStep() {
