@@ -522,7 +522,13 @@ La carte fille capteurs (`Kicad/Carte_V2/Carte_Capteur_V2/Carte_Capteur_V1.kicad
 
 ---
 
-## 📅 Point d'Étape & Prochaines Actions — 21 Novembre 2026 (Jalon critique : Réception < 16 Déc, Fin 22 Jan)
+## 📅 Point d'Étape & Prochaines Actions — 23 Décembre 2026 (Reprise 08 Jan, Fin 22 Jan)
+
+- [x] **Commande `Carte_Capteur_V1` perso (`23 Déc 2026`)** : Recommandée et payée en perso (**`269,01 €`**, 4L `0.8 mm` Noir `ENIG 1U"`, via `0.2 mm`, `Depanel = Yes`, `DDP`, livraison Cergy attendue **05–08 Jan 2027**).
+- [ ] **Réception Carrures SLM (`28 Déc soir`) & Commande `Base` SLA (`29–30 Déc`)** :
+  - Récupérer le lot `SLM 316L V2.2` (`#W2026120803370644`) le **28 déc soir**, mesurer au pied à coulisse, ajuster `Base.SLDPRT` (clips + gorge `Ø 37,5 mm` pour `O-ring 38×1`) et **commander la `Base` en résine SLA avant le 31 déc** (livraison ~`07–10 Jan`).
+  - À la rentrée (**08 Jan**) : déposer les carrures chez l'usineur (alésage tour + taraudage poussoirs + pion thermique Inox 316L `Ø 4,00 × 0,80 mm`).
+- **Dépenses connues à date (`23 Déc 2026` — ~`1 217 €`)** : `Carte_V2` PCBA (~`450 €`), `Carte_Capteur_V1` PCBA (`269,01 €`), Cousins UK (`£287.83` ≈ `342 €`), Carrures SLM (`2 × 40 € = 80 €`), Batteries `LIR3048` (`60 €`), 123Roulement O-ring (`10,24 €`), Écrans OLED (~`6 €`). Reste à prévoir : `Base` SLA + bracelet cuir *Quick Release* + chargeur Qi.
 
 - [ ] **URGENT — Vérification mécanique `Base` / `carrure` / `O-ring` (retour proto résine `21 Nov`)** :
   - Proto résine (`Base` + `carrure`) reçu : le clipsage ne prend pas bien, la rainure de clip semble absente/bouchée à l'impression résine, et le joint torique ne rentre pas (**`ID > 39 mm` trop grand**, flotte dans la gorge).
