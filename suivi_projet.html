@@ -11,24 +11,23 @@
         :root {
             --bg-base: #080c14;
             --bg-surface: #0f172a;
-            --bg-card: rgba(30, 41, 59, 0.7);
-            --bg-card-hover: rgba(51, 65, 85, 0.7);
+            --bg-card: rgba(30, 41, 59, 0.72);
+            --bg-card-hover: rgba(51, 65, 85, 0.72);
             --border-subtle: rgba(255, 255, 255, 0.08);
             --border-focus: rgba(0, 210, 255, 0.4);
-            
+
             --accent-cyan: #00e5ff;
             --accent-blue: #3b82f6;
             --accent-green: #10b981;
             --accent-orange: #f59e0b;
             --accent-red: #ef4444;
             --accent-purple: #8b5cf6;
-            
+
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-            
-            --glow-cyan: 0 0 25px rgba(0, 229, 255, 0.25);
-            --glow-green: 0 0 25px rgba(16, 185, 129, 0.25);
+
+            --glow-cyan: 0 0 24px rgba(0, 229, 255, 0.22);
         }
 
         * {
@@ -45,18 +44,18 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.07) 0%, transparent 40%),
                 radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.07) 0%, transparent 40%);
             background-attachment: fixed;
         }
 
-        /* Top Header */
+        /* Header */
         header {
-            background: rgba(15, 23, 42, 0.8);
+            background: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-subtle);
-            padding: 1.25rem 2rem;
+            padding: 1.1rem 2rem;
             position: sticky;
             top: 0;
             z-index: 100;
@@ -64,37 +63,38 @@
             align-items: center;
             justify-content: space-between;
             gap: 1.5rem;
+            flex-wrap: wrap;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.9rem;
         }
 
         .brand-badge {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 12px;
             background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             box-shadow: var(--glow-cyan);
         }
 
         .brand-title h1 {
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.55rem;
         }
 
         .brand-title span.tag {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             padding: 0.15rem 0.5rem;
             border-radius: 999px;
             background: rgba(0, 229, 255, 0.15);
@@ -106,14 +106,15 @@
         }
 
         .brand-title p {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: var(--text-secondary);
         }
 
         .header-stats {
             display: flex;
             align-items: center;
-            gap: 2rem;
+            gap: 1.25rem;
+            flex-wrap: wrap;
         }
 
         .stat-chip {
@@ -123,7 +124,7 @@
         }
 
         .stat-chip .label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -132,20 +133,20 @@
 
         .stat-chip .val {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 700;
             color: var(--accent-cyan);
         }
 
-        /* Main Container */
+        /* Main */
         main {
-            max-width: 1300px;
+            max-width: 1260px;
             width: 100%;
             margin: 0 auto;
-            padding: 2rem;
+            padding: 1.75rem 2rem;
             display: flex;
             flex-direction: column;
-            gap: 2rem;
+            gap: 1.75rem;
             flex: 1;
         }
 
@@ -154,32 +155,39 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 1.5rem 2rem;
+            padding: 1.5rem 1.75rem;
             backdrop-filter: blur(12px);
             display: grid;
             grid-template-columns: 1fr auto;
-            gap: 2rem;
+            gap: 1.75rem;
             align-items: center;
         }
 
         .progress-details h2 {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 600;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.6rem;
         }
 
-        .progress-details p {
+        .summary-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.88rem;
             color: var(--text-secondary);
-            font-size: 0.9rem;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .summary-list strong {
+            color: var(--text-primary);
         }
 
         .progress-bar-wrap {
-            height: 12px;
+            height: 11px;
             background: rgba(0, 0, 0, 0.4);
             border-radius: 999px;
             overflow: hidden;
-            position: relative;
             border: 1px solid var(--border-subtle);
         }
 
@@ -188,37 +196,38 @@
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
             border-radius: 999px;
             width: 0%;
-            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+            transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
         }
 
         .progress-counters {
             display: flex;
-            gap: 2rem;
-            margin-top: 1rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 0.85rem;
             font-size: 0.85rem;
             color: var(--text-secondary);
         }
 
-        .progress-counters span strong {
+        .progress-counters strong {
             color: var(--text-primary);
             font-family: 'JetBrains Mono', monospace;
         }
 
         .countdown-box {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(245, 158, 11, 0.35);
             border-radius: 12px;
-            padding: 1rem 1.5rem;
+            padding: 1rem 1.4rem;
             text-align: center;
             display: flex;
             flex-direction: column;
-            gap: 0.25rem;
-            min-width: 180px;
+            gap: 0.2rem;
+            min-width: 195px;
         }
 
         .countdown-box .sub {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--accent-orange);
             font-weight: 700;
             text-transform: uppercase;
@@ -227,22 +236,22 @@
 
         .countdown-box .timer {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 700;
             color: var(--text-primary);
         }
 
         .countdown-box .target {
-            font-size: 0.75rem;
-            color: var(--text-muted);
+            font-size: 0.76rem;
+            color: var(--text-secondary);
         }
 
-        /* Navigation Tabs */
+        /* Tabs */
         .nav-tabs {
             display: flex;
-            gap: 0.75rem;
+            gap: 0.65rem;
             border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 0.75rem;
+            padding-bottom: 0.7rem;
             overflow-x: auto;
         }
 
@@ -251,15 +260,15 @@
             border: 1px solid transparent;
             color: var(--text-secondary);
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 500;
-            padding: 0.6rem 1.2rem;
+            padding: 0.55rem 1.1rem;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.55rem;
             white-space: nowrap;
         }
 
@@ -276,79 +285,82 @@
         }
 
         .tab-btn .badge-count {
-            font-size: 0.75rem;
-            padding: 0.15rem 0.45rem;
+            font-size: 0.74rem;
+            padding: 0.12rem 0.45rem;
             border-radius: 999px;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.35);
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Content Sections */
         .tab-content {
             display: none;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 1.25rem;
         }
 
         .tab-content.active {
             display: flex;
         }
 
-        /* Day / Section Cards */
+        /* Section headers */
         .section-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 0.5rem;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-subtle);
+            margin-top: 0.35rem;
         }
 
         .section-title {
-            font-size: 1.15rem;
+            font-size: 1rem;
             font-weight: 600;
             color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.5rem;
         }
 
         .section-progress {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
-            color: var(--text-muted);
+            color: var(--accent-cyan);
+            font-weight: 600;
         }
 
-        /* Tasks Grid */
+        /* Tasks */
         .tasks-list {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
+            gap: 0.65rem;
         }
 
         .task-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
-            padding: 1rem 1.25rem;
+            padding: 0.9rem 1.15rem;
             display: grid;
-            grid-template-columns: auto 1fr auto;
+            grid-template-columns: auto 1fr;
             align-items: flex-start;
-            gap: 1.25rem;
-            transition: all 0.25s ease;
+            gap: 1rem;
+            transition: all 0.2s ease;
             cursor: pointer;
-            position: relative;
-            overflow: hidden;
+            user-select: none;
         }
 
         .task-card:hover {
             background: var(--bg-card-hover);
             border-color: var(--border-focus);
-            transform: translateX(4px);
+            transform: translateX(3px);
         }
 
         .task-card.completed {
             border-color: rgba(16, 185, 129, 0.3);
             background: rgba(16, 185, 129, 0.05);
-            opacity: 0.75;
+            opacity: 0.72;
         }
 
         .task-card.completed:hover {
@@ -360,7 +372,6 @@
             color: var(--text-secondary);
         }
 
-        /* Checkbox Styling */
         .task-checkbox-wrap {
             margin-top: 0.15rem;
         }
@@ -374,10 +385,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
             color: transparent;
-            font-size: 0.9rem;
-            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
         }
 
         .task-card:hover .custom-checkbox {
@@ -387,40 +398,39 @@
         .task-card.completed .custom-checkbox {
             background: var(--accent-green);
             border-color: var(--accent-green);
-            color: #000;
+            color: #052e16;
             box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
         }
 
-        /* Task Info */
         .task-info {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: 0.3rem;
         }
 
         .task-title {
-            font-size: 1rem;
-            font-weight: 500;
+            font-size: 0.96rem;
+            font-weight: 600;
             color: var(--text-primary);
-            line-height: 1.4;
+            line-height: 1.35;
         }
 
         .task-desc {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
-            line-height: 1.5;
+            line-height: 1.45;
         }
 
         .task-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 0.3rem;
+            gap: 0.4rem;
+            margin-top: 0.2rem;
         }
 
         .tag-pill {
-            font-size: 0.72rem;
-            padding: 0.15rem 0.55rem;
+            font-size: 0.7rem;
+            padding: 0.12rem 0.5rem;
             border-radius: 6px;
             font-weight: 600;
             letter-spacing: 0.02em;
@@ -428,14 +438,121 @@
 
         .tag-kicad { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
         .tag-meca { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
-        .tag-cadran { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
         .tag-firmware { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
         .tag-urgent { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .tag-achat { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
 
-        .task-actions {
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.05rem 0.32rem;
+            border-radius: 4px;
+            color: #cbd5e1;
+        }
+
+        /* Archive Details */
+        details.archive-details {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 0.85rem 1.15rem;
+            margin-top: 0.5rem;
+        }
+
+        details.archive-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            list-style: none;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            justify-content: space-between;
+        }
+
+        details.archive-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.archive-details summary:hover {
+            color: var(--text-primary);
+        }
+
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 0.85rem;
+            margin-top: 0.95rem;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .archive-box {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+        }
+
+        .archive-box h4 {
+            font-size: 0.86rem;
+            color: #34d399;
+            margin-bottom: 0.45rem;
+        }
+
+        .archive-box ul {
+            padding-left: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            line-height: 1.45;
+        }
+
+        /* Budget strip */
+        .budget-strip {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .budget-total {
+            padding-right: 1.25rem;
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .budget-total .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .budget-total .amount {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .budget-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .budget-items span strong {
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
         }
 
         /* Inventory Table */
@@ -443,62 +560,132 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            overflow: hidden;
+            overflow-x: auto;
         }
 
         table.inv-table {
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
 
         table.inv-table th {
-            background: rgba(15, 23, 42, 0.9);
-            padding: 1rem 1.25rem;
+            background: rgba(15, 23, 42, 0.92);
+            padding: 0.85rem 1.1rem;
             color: var(--text-muted);
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             letter-spacing: 0.05em;
             border-bottom: 1px solid var(--border-subtle);
         }
 
         table.inv-table td {
-            padding: 1rem 1.25rem;
+            padding: 0.8rem 1.1rem;
             border-bottom: 1px solid var(--border-subtle);
             color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        table.inv-table tr:last-child td {
+            border-bottom: none;
         }
 
         table.inv-table tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.025);
             color: var(--text-primary);
         }
 
         .status-badge {
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 600;
-            padding: 0.25rem 0.65rem;
+            padding: 0.22rem 0.6rem;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
+            gap: 0.3rem;
+            line-height: 1.3;
+        }
+
+        .status-stock, .status-ok {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-ordered {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .status-todo {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Roadmap (read-only timeline) */
+        .roadmap-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .roadmap-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--text-muted);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-direction: column;
             gap: 0.35rem;
         }
 
-        .status-stock { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .status-ordered { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-        .status-todo { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .roadmap-item.done {
+            border-left-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.05);
+            opacity: 0.82;
+        }
 
-        /* Floating Controls */
+        .roadmap-item.current {
+            border-left-color: var(--accent-cyan);
+            background: rgba(0, 229, 255, 0.07);
+            border-color: rgba(0, 229, 255, 0.35);
+        }
+
+        .roadmap-item.final {
+            border-left-color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.07);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .roadmap-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .roadmap-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        /* Footer */
         .footer-bar {
             margin-top: auto;
             border-top: 1px solid var(--border-subtle);
-            padding: 1.25rem 2rem;
-            background: rgba(15, 23, 42, 0.6);
+            padding: 1.1rem 2rem;
+            background: rgba(15, 23, 42, 0.65);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.85rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.84rem;
             color: var(--text-muted);
         }
 
@@ -507,52 +694,55 @@
             border: 1px solid var(--border-subtle);
             color: var(--text-primary);
             font-family: inherit;
-            padding: 0.5rem 1rem;
+            padding: 0.45rem 0.9rem;
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.2s;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
         }
 
         .btn:hover {
             background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.22);
         }
 
         .btn-cyan {
-            background: rgba(0, 229, 255, 0.15);
+            background: rgba(0, 229, 255, 0.14);
             border-color: rgba(0, 229, 255, 0.4);
             color: var(--accent-cyan);
             font-weight: 600;
         }
 
         .btn-cyan:hover {
-            background: rgba(0, 229, 255, 0.25);
+            background: rgba(0, 229, 255, 0.24);
             box-shadow: var(--glow-cyan);
         }
 
-        /* Toast notification */
         #toast {
             position: fixed;
-            bottom: 2rem;
-            right: 2rem;
+            bottom: 1.75rem;
+            right: 1.75rem;
             background: #1e293b;
             color: var(--accent-cyan);
-            border: 1px solid rgba(0, 229, 255, 0.3);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            padding: 0.85rem 1.4rem;
-            border-radius: 12px;
-            font-size: 0.9rem;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.88rem;
             font-weight: 500;
             display: none;
             z-index: 1000;
-            animation: fadeIn 0.3s ease;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        @media (max-width: 820px) {
+            .progress-card { grid-template-columns: 1fr; }
+            .budget-strip { grid-template-columns: 1fr; gap: 0.85rem; }
+            .budget-total { border-right: none; padding-right: 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.65rem; }
         }
     </style>
 </head>
@@ -562,20 +752,20 @@
         <div class="brand">
             <div class="brand-badge">⏱️</div>
             <div class="brand-title">
-                <h1>Smilewatch V2 <span class="tag">Cockpit R&D</span></h1>
+                <h1>Smilewatch V2 <span class="tag">MàJ 25 Déc</span></h1>
                 <p>Montre connectée hybride — STM32WB55 • Miyota 2035 • OLED 0.5" • SLM 316L</p>
             </div>
         </div>
 
         <div class="header-stats">
-            <a href="ROADMAP_PROGRAMMATION_V2.md" class="btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">🗺️ Roadmap Firmware &amp; Test Étanchéité</a>
-            <a href="simulateur_montre.html" class="btn btn-cyan" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">⌚ Simulateur Montre &amp; Code C</a>
+            <a href="ROADMAP_PROGRAMMATION_V2.md" class="btn">🗺️ Roadmap Firmware</a>
+            <a href="simulateur_montre.html" class="btn btn-cyan">⌚ Simulateur Montre</a>
             <div class="stat-chip">
-                <span class="label">Couperet École (&lt; 16 Déc)</span>
+                <span class="label">Fin Définitive (22 Jan)</span>
                 <span class="val" id="countdown-days">-- j</span>
             </div>
             <div class="stat-chip">
-                <span class="label">Progression Globale</span>
+                <span class="label">Sprint Final</span>
                 <span class="val" id="s1-percent">0%</span>
             </div>
         </div>
@@ -585,716 +775,416 @@
         <!-- Global Progress Card -->
         <section class="progress-card">
             <div class="progress-details">
-                <h2>Passe Corrective V2.1 — Carte_V2 Soudée &amp; BLE OK ✅ | Carte_Capteur_V1 Approuvée DFM ✅ | SLM Livrées (24 Déc) ✅</h2>
-                <p><strong>25 Déc 2026 :</strong> ✅ <strong>Carrures <code>SLM 316L V2.2</code> (<code>#W2026120803370644</code>) livrées le 24 Déc à 07h34 en boîte aux lettres</strong> à Chevaigné (YunExpress <code>YT2634500717553282</code> / GOFO <code>GFFR26348196777174</code>) — contrôle &amp; mesures prévus le <strong>29 Déc</strong> pour commander la <code>Base</code> SLA avant le 31 Déc. ✅ <strong><code>Carte_Capteur_V1</code> approuvée en revue DFM JLCPCB</strong> (commande <code>#W2026122404242168</code> : <code>Carte_Capteur_V1_Y6</code> &amp; <code>SMT026122366879</code> <em>Approved</em> le 23 déc soir). 📦 <strong>BOM JLCPCB (48 réfs) :</strong> aucune nouvelle rupture impactante (<code>FL1 C1855732</code> à <code>9 pcs</code> ; <code>U2/IC1/TH1</code> à <code>0</code> déjà livrés sur <code>Carte_V2</code>).<br><strong>23 Déc 2026 (soir) :</strong> ✅ <strong><code>Carte_Capteur_V1</code> recommandée &amp; payée en perso</strong> (4L <code>0.8 mm</code> Noir <code>ENIG 1U"</code>, via <code>0.2 mm</code>, <code>Depanel = Yes</code>, <code>DDP</code> — livraison Cergy estimée <strong>05–08 Jan 2027</strong>). 🔒 <strong>Dépôt Git (<code>ed1ed6e</code>) :</strong> docs à jour (fichiers <code>.lck</code> KiCad locaux uniquement).<br><strong>16–21 Déc 2026 :</strong> ✅ <strong>Montre #1 soudée sur <code>Carte_V2</code></strong> (<code>BT1</code> Harwin, <code>C39</code> OLED, <code>Miyota 2035</code>) + flashage <strong>BLE OTA</strong> validé ; firmware avancé (<code>ADC1 VBAT</code>, <code>BAS/DIS/HRS/CTS</code>, <code>HID</code>, <code>ANCS iOS</code>, <code>NUS/Gadgetbridge</code>, respiration, courbe luminosité). ✅ <strong>Samtec <code>J2</code> + Harwin <code>S1921-46R</code> reçus (16 Déc)</strong> ; pont thermique JLCCNC annulé (à faire avec l'usineur école) ; remboursements <code>COB202611130128967</code> clôturés.</p>
-                
+                <h2>Capteur Approuvé DFM ✅ • Carrures SLM Livrées (24 Déc) ✅ • Cap sur la Base SLA</h2>
+                <ul class="summary-list">
+                    <li>✅ <strong>Fait :</strong> <code>Carte_V2</code> soudée &amp; BLE OTA validé (16–21 Déc) • <code>Samtec J2</code>, <code>Harwin S1921-46R</code>, <code>O-ring 38×1</code> &amp; pad <code>WE-TGF 2,0 mm</code> reçus • carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong> (<code>GFFR26348196777174</code>).</li>
+                    <li>🚚 <strong>En transit :</strong> <code>Carte_Capteur_V1</code> (<code>#W2026122404242168</code>, payée <code>269,01 €</code>, approuvée DFM) — livraison Cergy estimée <strong>05–08 Jan 2027</strong>.</li>
+                    <li>🎯 <strong>À venir :</strong> test &amp; mesures carrures le <strong>29 Déc</strong> → mise à jour &amp; commande <code>Base</code> SLA avant le <strong>31 Déc</strong> → assemblage final <strong>08–22 Jan</strong>.</li>
+                </ul>
+
                 <div class="progress-bar-wrap">
                     <div class="progress-bar-fill" id="global-progress-bar"></div>
                 </div>
 
                 <div class="progress-counters">
-                    <span>Terminées : <strong id="count-done">0</strong> / <strong id="count-total">0</strong></span>
-                    <span>Taux d'achèvement : <strong id="count-percent">0%</strong></span>
-                    <span>Prochaine étape : <strong id="next-task-name" style="color:var(--accent-cyan)">Réception SLM 316L + Base/O-ring + Réception PCBA (&lt; 16 Déc)</strong></span>
+                    <span>Tâches restantes cochées : <strong id="count-done">0</strong> / <strong id="count-total">0</strong></span>
+                    <span>Avancement sprint final : <strong id="count-percent">0%</strong></span>
+                    <span>Prochaine action : <strong id="next-task-name" style="color:var(--accent-cyan)">Mesurer les carrures SLM</strong></span>
                 </div>
             </div>
 
             <div class="countdown-box">
-                <span class="sub">🎯 Jalon Couperet Avant Janvier</span>
-                <div class="timer" id="timer-display">Mercredi 16 Déc</div>
-                <span class="target">Réception PCBA / École (puis reprise 08–22 Jan)</span>
+                <span class="sub">🎯 Prochain Jalon</span>
+                <div class="timer">29–31 Déc</div>
+                <span class="target">Test SLM &amp; Commande Base SLA</span>
             </div>
         </section>
 
-        <!-- Navigation Tabs -->
+        <!-- Tabs -->
         <nav class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('tab-s1')">
-                🚨 Sprint Correctif V2.1 & Tâches
-                <span class="badge-count" id="badge-s1">0/7</span>
+            <button class="tab-btn active" onclick="switchTab('tab-actions')">
+                🎯 Actions Actives (25 Déc – 22 Jan)
+                <span class="badge-count" id="badge-s1">0/10</span>
             </button>
             <button class="tab-btn" onclick="switchTab('tab-inventory')">
-                📦 Inventaire Matériel & Commandes
-                <span class="badge-count" id="badge-inv">12/18</span>
+                📦 Inventaire &amp; Budget
+                <span class="badge-count" id="badge-inv">0/0</span>
             </button>
             <button class="tab-btn" onclick="switchTab('tab-roadmap')">
-                🗺️ Feuille de Route Globale (7 Semaines)
+                🗺️ Feuille de Route (Oct – 22 Jan)
             </button>
         </nav>
 
-        <!-- TAB 1: SEMAINE 1 & SPRINT V2.1 -->
-        <div id="tab-s1" class="tab-content active">
+        <!-- TAB 1: ACTIONS ACTIVES -->
+        <div id="tab-actions" class="tab-content active">
 
-            <!-- SPRINT CORRECTIF V2.1 (AUDIT 360 DU 08 NOV) -->
-            <div class="section-header" style="border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08);">
-                <div class="section-title" style="color: #fca5a5;">
-                    <span>🛠️ Audit 360° &amp; Passe V2.1 (MàJ 14 Déc)</span> — PCBA &amp; J2 Reçus ✅ | Carte Capteur Expédiée 🚚 | SLM #W2026120803370644 Expédié 🚚 | JLCCNC à annuler ⚠️
-                </div>
-                <span class="section-progress" id="prog-v21" style="color: #f87171;">0/8</span>
-            </div>
-
-            <div class="tasks-list" style="margin-bottom: 1.75rem;">
-                <!-- CHECKLIST SYNTHESE PRE-AUDIT ARGON (11-15 NOV 2026) -->
-                <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                        <span style="font-weight:700; color:#60a5fa; font-size:0.92rem;">⚠️ Bilan Passe V2.1 — Points Vérifiés &amp; Restes Avant GO Usine (MàJ 08 Déc 2026)</span>
-                        <span style="font-size:0.75rem; background:rgba(16, 185, 129, 0.2); color:#34d399; padding:0.25rem 0.55rem; border-radius:6px; font-family:'JetBrains Mono',monospace;">ERC=0 &amp; DRC Parité=0 (3 PCB)</span>
-                    </div>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.9rem; font-size:0.83rem;">
-                        <div style="background:rgba(15,23,42,0.6); padding:0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                            <div style="font-weight:600; color:#34d399; margin-bottom:0.35rem;">✅ KiCad, Livrables &amp; Firmware</div>
-                            <ul style="margin:0; padding-left:1.1rem; color:var(--text-secondary); line-height:1.5;">
-                                <li><code>LIR3048</code> &amp; correctifs 15 Nov : <code>BT1</code> (<code>+3V8</code>), <code>TP8</code> (<code>GNDPWR</code>), <code>C47</code> en <code>0201</code> (<code>C284966</code>), <code>R28</code> (<code>4k7</code> <code>C25900</code>) pull-down sur <code>INTPA</code>, <code>Ecran</code> conforme datasheet p. 10.</li>
-                                <li>OLED &amp; RF : <code>Q2.2=GND</code>, <code>Q1.2/R15=+3V8</code>, <code>R13=560kΩ</code>, <code>R21/R24=DNP</code>, Keepout <code>ANT1</code> (<code>4,0&times;6,0 mm</code> 6 couches, <code>Pin 4=FEED</code>), ligne <code>50 Ω</code> <strong><code>JLC06081H-2116</code></strong> ajustée à <strong><code>0,135 mm</code></strong> / jeu <code>0,10 mm</code> (<code>In1.Cu</code> continu), <code>M1</code> <code>LD-SM-430.step</code> &amp; <code>Cadran.zip</code> (<code>39&times;39 mm</code>) validés JLCPCB.</li>
-                                <li>Alim &amp; Capteurs : <code>TPS61023DRLR</code> (293.2°), <code>TCA9517DR</code> (stk 5738), vias <code>TMP117</code>, <code>TPS7A02</code>, <code>J1</code> Samtec en soudure manuelle.</li>
-                                <li>Hors-PCBA à souder/monter manuellement : nappe OLED (soudure directe à plat, sans connecteur), <code>J2</code> (inter-carte Samtec — à commander), <code>BT1</code> ressort Harwin <code>S1921-46R</code> (à commander) + Poron <code>TP8</code>, pad thermique, Kapton, bracelet ; Tag-Connect reçu ✅.</li>
-                                <li><strong>Firmware, BLE &amp; Docs (21 Nov) :</strong> Service GATT BLE custom (<code>ble_smilewatch.h/.c</code>), UI portée à <strong>9 écrans &times; 3 vues (27 vues)</strong>, 19 sports + triathlon, compagnon WebBLE (<code>smilewatch_web.html</code>) &amp; simulateur mis à jour, plus <code>README.md</code> par dossier.</li>
-                            </ul>
-                        </div>
-                        <div style="background:rgba(15,23,42,0.6); padding:0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                            <div style="font-weight:600; color:#fbbf24; margin-bottom:0.35rem;">⚠️ Points Ouverts Avant GO Usine</div>
-                            <ul style="margin:0; padding-left:1.1rem; color:var(--text-secondary); line-height:1.5;">
-                                <li><strong>Rotations 3D JLCPCB (<code>positions.csv</code>) :</strong> ✅ <strong><code>top</code> corrigé (19 Nov)</strong> (<code>ANT1</code> <code>270&rarr;90°</code>, <code>IC1</code> <code>90&rarr;0°</code>, <code>IC4</code> <code>90&rarr;180°</code>, <code>IC6</code> <code>90&rarr;180°</code>, <code>IC8</code> <code>0&rarr;270°</code>) ; reste à vérifier <code>U4</code> (<code>bottom</code>) au ré-upload + activer <code>Depanel = Yes</code> + livraison express.</li>
-                                <li><strong>Stocks &amp; Commande JLCPCB (MàJ 11 Déc) :</strong> ✅ <strong>PCBA <code>#W2026112203094487</code> (<code>Carte_V2_Y4</code>, 5 PCB + 2 PCBA) confirmé REÇU en main propre</strong> <em>(rappel DHL <code>7960154403</code> du 11 Déc ignoré).</em> <em>Suivi stock BOM PCB principal clôturé (<code>FL1 C1855732</code> à 9 pcs sur LCSC, sans impact).</em> ✅ <strong>École :</strong> <code>Carte_Capteur_V1</code> <strong>expédiée le 10 Déc</strong> (confirmé par prof) + <code>Cadran</code> (30 Nov) + <code>Harwin S1921-46R</code> (04 Déc) en commande ✅. <strong>Remboursements <code>COB202611130128967</code> :</strong> ✅ réglés (ticket <code>C17531353</code> clôturé le 10 Déc).</li>
-                                <li><strong>Méca CAO &amp; Logistique (MàJ 14 Déc) :</strong> ✅ <strong>Reçus :</strong> 4&times; poussoirs <code>C9117</code> (<code>#3068804</code>), <strong>2&times; O-rings <code>38&times;1</code></strong> (123Roulement <code>#C81189729</code>), <strong>pad thermique Würth <code>WE-TGF 2,0 mm</code></strong> (<code>B26FR154500</code>) et <strong>connecteur Samtec <code>J2</code></strong> (<code>TW-05-02-G-D-157-075</code>, <code>#51256VD0F6V1</code>, reçu le 14 Déc). ✅ <strong>Ressort batterie <code>Harwin S1921-46R</code> :</strong> parti en commande via l'école (04 Déc). ⚠️ <strong>Pont thermique JLCCNC (<code>SMS2612013002766</code>) :</strong> à annuler (<em>Order History &rarr; Cancel Order</em>) et recommander sans <em>standard hardware</em>. ❌ <strong>Ancien lot SLM 316L (<code>#W2026111717260831</code> / GOFO <code>GFFR26328172206385</code>) PERDU</strong> au <code>304</code> — 🚚 <strong>Recommande V2.2 <code>#W2026120803370644</code> (<code>carrure_fabrication.step</code>, 4 pcs) expédiée le 13 Déc</strong> (<em>Global Standard Direct Line</em>, suivi <code>YT2634500717553282</code>) ! À faire/commander : Kapton, bracelet cuir marron (vérif Ø trou cornes 1,0 mm), <strong>chargeur sans fil Qi</strong>. Reste <code>P0-MECA-7</code> (sous OLED) &amp; <code>P1-MECA-9</code>. ⚠️ <strong>Contrainte École :</strong> départ le <strong>16 Déc au soir</strong> jusqu'à la rentrée de janvier (temps libre ensuite jusqu'au 22 Jan ; réusinage carrure V2.2 prévu à la rentrée).</li>
-                                <li><strong>Revue Datasheets JLC :</strong> <code>C0G2_50V1=C21120</code> (220nF 25V X7R au lieu de C0G 50V), budget <code>IC6 TPS7A0233</code> (200 mA max).</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BILAN SESSION SOLIDWORKS & PROTO PLA LANCÉ -->
-                <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem;">
-                    <div style="display:flex; align-items:center; gap: 0.9rem;">
-                        <span style="font-size: 1.8rem;">🎉</span>
-                        <div>
-                            <div style="font-weight: 700; color: #34d399; font-size: 0.95rem;">Méca Principale (09 Nov) &amp; Électronique KiCad (11 Nov) Assainies — Prêt pour Audit Comparatif Argon !</div>
-                            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Saphir +1.35 mm, gorge O-ring ISO 3601, 0 contrainte en erreur, proto PLA lancé + Carte_V2 &amp; Carte_Capteur_V1 à 0 erreur ERC/DRC/Parité.</div>
-                        </div>
-                    </div>
-                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; padding: 0.3rem 0.6rem; border-radius: 6px; background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); white-space:nowrap;">Audit Argon ⏳</span>
-                </div>
-
-                <div class="task-card completed" data-id="t21" onclick="toggleTask('t21')" style="border-left: 4px solid #10b981;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P0-ELEC-1] Polarité batterie LIR3048 corrigée en KiCad (Carte_V2 B.Cu + Batterie.SLDPRT)</div>
-                        <div class="task-desc">✅ <strong>Corrigé le 11 Nov :</strong> ressort latéral <code>BT1</code> (ex-<code>C22</code>) relié à <code>+3V8</code>, <code>TP2</code> supprimé, <code>TP8</code> (6&times;6 mm) relié à <code>GNDPWR</code>, <code>Batterie.SLDPRT</code> calé à 4.90 mm. <em>Vigilance : <code>TP8</code> est une pastille plate excentrée (<code>r=11.05 mm</code>) sans ressort central dédié.</em></div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">Corrigé KiCad ✔</span>
-                            <span class="tag-pill tag-kicad">Carte_V2 (⚠️ TP8 excentré)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card" data-id="t22" onclick="toggleTask('t22')" style="border-left: 4px solid #ef4444;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P0-ELEC-2 ✔ / P0-MECA-7 ⏳] Switch OLED Q1/Q2 (+3V8) &amp; R13=560 kΩ corrigés — Dégagement sous dalle OLED encore ouvert</div>
-                        <div class="task-desc">✅ <strong>Élec résolu :</strong> <code>Q2.2</code> à <code>GND</code>, <code>Q1.2 + R15</code> sur <code>+3V8</code>, <code>Q1.3</code> vers <code>/Ecran/VBAT</code>, <code>R13 = 560 kΩ</code> (<code>C132339</code>).<br>🔴 <strong>Méca P0-MECA-7 encore ouvert :</strong> <code>Q1</code>, <code>Q2</code> (<code>TSOT-23</code>) et <code>C6, C7, C8, C20, C41, C42, C43</code> (<code>0603</code>) sont toujours implantés sur <code>F.Cu</code> dans la zone OLED — à contrôler/déporter après ré-export <code>.STEP</code>.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">P0-ELEC-2 Résolu ✔</span>
-                            <span class="tag-pill tag-urgent">P0-MECA-7 Ouvert</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t23" onclick="toggleTask('t23')" style="border-left: 4px solid #10b981;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P0-ELEC-3 &amp; THERM-14] TCA9517DR inversé (en stock), Vias thermiques TMP117 &amp; Boost TPS61023DRLR</div>
-                        <div class="task-desc">✅ <strong>Corrigé le 11 Nov :</strong> Side A (<code>+1V8</code> MAX30101) / Side B (<code>+3V3</code> MCU) de <code>U3</code> permutés et reroutés (<code>C182421</code> confirmé en stock JLCPCB : <strong>5 738 pcs</strong>) ; îlot ENIG <code>1.2&times;1.8 mm</code> + 2 vias + keepout <code>U2_Thermal_Iso</code> ajoutés sous <code>TMP117</code> ; boost migré vers <strong>TPS61023DRLR (<code>C919459</code>) + L1 1.0 µH 0603 (<code>C882989</code>) + R23/R24 150k/20k</strong> ; <strong>ERC=0 &amp; DRC=0</strong>. <em>Reste <code>P1-MECA-10</code> (dégagement radial <code>IC3/L1</code> à confirmer sur le nouveau <code>.STEP</code>).</em></div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">Résolu &amp; DRC=0 ✔</span>
-                            <span class="tag-pill tag-kicad">Carte_Capteur_V1</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t24" onclick="toggleTask('t24')" style="border-left: 4px solid #10b981;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P0-RF-4] Court-circuit RF supprimé (R21/R24=DNP), Keepout 6 couches ANT1 &amp; Quartz Y1 8 pF</div>
-                        <div class="task-desc">✅ <strong>Corrigé (11, 14 &amp; 15 Nov) :</strong> <code>R21 = DNP</code>, <code>R24 = DNP</code>, <code>ANT1</code> (<code>2450AT18D0100002E</code>, <code>Pin 4 = FEED</code>) avec zone keep-out <code>4,0&times;6,0 mm</code> intégrée sur les 6 couches, <code>FL1 = MLPF-WB55-02E3</code>, quartz <code>Y1 = X1C032000B81H-HU</code>, et ligne <code>50 Ω</code> coplanaire passée au stackup <strong><code>JLC06081H-2116</code></strong> à <strong><code>0,135 mm</code></strong> / jeu <code>0,10 mm</code> (<code>In1.Cu</code> continu) sur <code>F.Cu</code>.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">Corrigé KiCad ✔</span>
-                            <span class="tag-pill tag-kicad">Carte_V2 RF</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card" data-id="t25" onclick="toggleTask('t25')" style="border-left: 4px solid #f59e0b;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P0-MECA-5 ✔ / P0-MECA-6 ⏳] Portée saphir +1.35 mm validée — Poche Samtec J1 &amp; lamage Qi à confirmer</div>
-                        <div class="task-desc">✅ <strong>P0-MECA-5 résolu (09 Nov) :</strong> appui saphir rehaussé +1.35 mm (0 contrainte en erreur, proto PLA lancé).<br>🟠 <strong>P0-MECA-6 à confirmer :</strong> valider en vérification finale <code>Montre.SLDASM</code> la présence et le jeu de la poche <code>12&times;4.5&times;0.95 mm</code> sous <code>J1</code> et du lamage Qi <code>0.55 mm</code> dans <code>Base.SLDPRT</code>.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">Saphir +1.35 mm Validé ✔</span>
-                            <span class="tag-pill tag-meca">Base Poche J1 à confirmer</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card" data-id="t26" onclick="toggleTask('t26')" style="border-left: 4px solid #f59e0b;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P0-MECA-8 / P1-MECA-9] O-ring &amp; Clips (retour proto résine 21 Nov) — Poussoirs économiques</div>
-                        <div class="task-desc">✅ <strong>Inversion des clips faite (19 Nov)</strong>, gorge ISO 3601 (0.75&times;1.30 mm) tracée, <code>P0-MECA-6</code> (0,07 mm sur <code>J1</code>) &amp; <code>P1-MECA-10</code> vérifiés OK.<br>🔴 <strong>Retour proto résine (21 Nov) :</strong> <code>Base</code> propre globalement, mais clipsage non fonctionnel (rainure bouchée en résine) et O-ring trop grand (<code>ID &gt; 39 mm</code>) — <strong>trouver un magasin physique</strong> (éviter frais de port) pour un joint <code>ID ~38,0–38,5 &times; 1,00 mm</code> et ajuster <code>Base.SLDPRT</code> au nouveau joint + carrures SLM.<br>🟠 <strong>Reste CAO / Appros :</strong> calage angulaire <code>carrure</code>/<code>Base</code> (22 Nov), arbitrage poussoirs économiques (<code>P1-MECA-9</code>), et commander <code>J2</code> Samtec, ressort batterie Harwin <code>S1921-46R</code>, pad thermique, Kapton, bracelet.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">O-ring 25% Validé ✔</span>
-                            <span class="tag-pill tag-meca">Inverser Clips + Bouton.SLDASM</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t27" onclick="toggleTask('t27')" style="border-left: 4px solid #10b981;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P1-ELEC-11/12/13] Pont ADC VBAT (PC4), LDOs TPS7A02, BQ51003/AP9101CK, BOM JLCPCB &amp; DRC = 0</div>
-                        <div class="task-desc">✅ <strong>KiCad &amp; BOM mis à jour :</strong> Pont <code>R25/R26 = 1 MΩ + C56 = 100 nF</code> sur <code>PC4</code>, <code>IC4/IC6 = TPS7A0218P/33</code> (datasheet EN <code>SBVS277C</code>), <code>R7 = DNP</code>, <code>R5 = 1.5 kΩ</code>, <code>C46 = 100 nF</code>, <code>R16 = 330 Ω</code>, <code>R17 = 2 kΩ</code>, <code>R27 = 10 kΩ</code>, <code>TH1 = "10k NTC"</code>, <code>U4 = AP9101CAK-ATTRG1</code> (<code>C5588142</code>, <em>Auto-Wake-Up</em>, stk 162), <strong>ERC=0, DRC Projet=0, parité=0</strong> sur les 3 PCB.<br>⚠️ <strong>À approuver sur datasheets :</strong> <code>C0G2_50V1 = C21120</code> (<code>220 nF 25V X7R</code> au lieu de <code>C0G 50V</code>) et budget <code>TPS7A0233</code> / <code>TPS61023</code>.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">100% Résolu ✔</span>
-                            <span class="tag-pill tag-kicad">DRC Projet &amp; ERC = 0</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t28" onclick="toggleTask('t28')" style="border-left: 4px solid #10b981;">
-                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
-                    <div class="task-info">
-                        <div class="task-title">[P2-PROC-17 ✅] Exports production/, PCBA #W2026112203094487 : Supplément C77131 ($0.10) payé — Prod débloquée (MàJ 30 Nov)</div>
-                        <div class="task-desc">✅ <strong>Fait (11–30 Nov) :</strong> <code>C47</code> (<code>0201</code>), <code>R28</code> (<code>4k7</code> pull-down <code>INTPA</code>), <code>Cadran.zip</code> (<code>39&times;39 mm</code>, <code>0,4 mm</code> ENIG), <code>Carte_V2.zip</code> (<code>JLC06081H-2116</code>, RF <code>0,135 mm</code>), <code>Y2</code> remplacé par <code>ECS-.327-9-1210-TR</code> (<code>C2450044</code>), rotations 3D validées, <code>U2</code> arrivé en <code>My Parts</code> (21 Nov), PCBA <strong><code>#W2026112203094487</code> (<code>SMT026112162921_Y4</code>)</strong> payé (<code>$440.50</code> + <code>Depanel</code> <code>$2.32</code>), polarité <code>FL1</code> confirmée (25 Nov), supplément <strong>$0.10 USD</strong> pour 6&times; <code>C77131</code> demandé à 09h38 (<code>1a22b9b63cc8241a</code>) et <strong>payé le 30 Nov à 09h42</strong>. ⚠️ <strong>Reste ouvert :</strong> <code>Carte_Capteur_V1</code> + <code>Cadran</code> passés en commande école (30 Nov) ✅ ; remboursements <code>COB202611130128967</code> (<code>M1 $12.74</code>, <code>FL1 $9.03</code> + crédit <code>ANT1/Y1/Q3</code>) à pointer ; modifications locales sur <code>suivi_projet.html</code> et <code>smilewatch_web.html</code> (Strava).</div>
-                        <div class="task-tags">
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">Exports &amp; STEP OK ✔</span>
-                            <span class="tag-pill" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);">Roadmap FW Rédigée ✔</span>
-                            <span class="tag-pill tag-urgent">Arbitrage Parts JLC (13 Nov)</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- LUNDI 26 OCT -->
             <div class="section-header">
-                <div class="section-title">
-                    <span>🛠️ Lundi 26 Octobre</span> — Inventaire & Corrections Électroniques KiCad V2
-                </div>
-                <span class="section-progress" id="prog-lundi">0/6</span>
+                <div class="section-title">📅 Fin Décembre (29 – 31 Déc) — Validation SLM &amp; Commande Base SLA</div>
+                <span class="section-progress" id="prog-dec">0/4</span>
             </div>
 
             <div class="tasks-list">
-                <div class="task-card completed" data-id="t1" onclick="toggleTask('t1')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a1" onclick="toggleTask('a1')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Transmettre la liste du matériel déjà acheté / en stock</div>
-                        <div class="task-desc">Partager à Antigravity la liste exacte de vos composants, écrans, moteurs, batteries et outillages pour croiser avec la BOM et éviter les doublons.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-urgent">Priorité Immédiate</span>
-                            <span class="tag-pill tag-kicad">Approvisionnement</span>
-                        </div>
+                        <div class="task-title">Mesurer les carrures SLM 316L V2.2 (29 Déc)</div>
+                        <div class="task-desc">Contrôler les 4 pièces livrées le 24 Déc (<code>#W2026120803370644</code> / <code>GFFR26348196777174</code>) : alésage interne réel (<code>Ø 39,00 mm</code> visé), perçages poussoirs, portée saphir et géométrie des clips.</div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">29 Déc</span><span class="tag-pill tag-meca">SLM 316L</span></div>
                     </div>
                 </div>
 
-                <div class="task-card completed" data-id="t2" onclick="toggleTask('t2')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a2" onclick="toggleTask('a2')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Arbitrage nappe OLED CH1115 (Pas & Connecteur vs Soudure)</div>
-                        <div class="task-desc">✅ Validé par Datasheet V2 (Topwin QG-8848TSWYG02) : Nappe 14 broches au pas propriétaire de 0.62 mm. Pas de connecteur standard existant -> <strong>Soudure directe à plat confirmée</strong> (gain d'épaisseur en Z).</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-kicad">Validé Datasheet V2</span>
-                            <span class="tag-pill tag-kicad">Soudure Directe</span>
-                        </div>
+                        <div class="task-title">Mettre à jour Base.SLDPRT (gorge O-ring, clips, lamage thermique)</div>
+                        <div class="task-desc">Adapter aux cotes mesurées : gorge O-ring <code>Ø 37,50 × 1,30 mm</code> (pour joint <code>38×1</code>), clips, lamage pont thermique <code>Ø 4,10 × 0,70 mm</code> et vérification dégagement <code>F.Cu</code> sous OLED (<code>Q1/Q2/0603</code>).</div>
+                        <div class="task-tags"><span class="tag-pill tag-meca">SolidWorks</span><span class="tag-pill tag-urgent">Avant 31 Déc</span></div>
                     </div>
                 </div>
 
-                <div class="task-card completed" data-id="t3" onclick="toggleTask('t3')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a3" onclick="toggleTask('a3')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Cohérence nappe écran KiCad V2</div>
-                        <div class="task-desc">✅ État d'origine intact et fonctionnel préservé (<code>C39</code> / <code>ConnectorMicromatch-14</code>). Cotes physiques et pinout 14 broches à 0.62 mm 100% validés avec la datasheet.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-kicad">Validé & Fonctionnel</span>
-                        </div>
+                        <div class="task-title">Commander la Base en résine SLA</div>
+                        <div class="task-desc">Lancer la commande avant le <strong>31 Décembre</strong> pour une livraison estimée vers le <strong>07–10 Janvier 2027</strong>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">Deadline 31 Déc</span><span class="tag-pill tag-achat">Commande</span></div>
                     </div>
                 </div>
 
-                <div class="task-card completed" data-id="t4" onclick="toggleTask('t4')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a4" onclick="toggleTask('a4')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Correction critique DRV2605L (Vibreur haptique)</div>
-                        <div class="task-desc">Dans <code>Moteur.kicad_sch</code>, déconnecter la broche <code>A2 (REG)</code> du rail <code>+1V8</code>. Elle doit uniquement être reliée à un condensateur 1 µF vers GND pour préserver le LDO interne.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-urgent">Bug Critique</span>
-                            <span class="tag-pill tag-kicad">Sécurité IC</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t5" onclick="toggleTask('t5')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Sécurisation Miyota 2035 (Arbitré : Routage direct sans 0 Ω)</div>
-                        <div class="task-desc">✅ Non retenu / Arbitré : Pas de résistance 0 Ω insérée par manque de place sur Carte_V2. Liaison directe retenue depuis le pont en H, sécurité de la bobine garantie par timer firmware (impulsion 10-31 ms max).</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-kicad">Miyota</span>
-                            <span class="tag-pill tag-kicad">Arbitré</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t6" onclick="toggleTask('t6')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">DELs de debug hardware (Arbitré : Non retenu)</div>
-                        <div class="task-desc">✅ Non retenu / Arbitré : Abandonné en raison de la saturation d'espace sur Carte_V2 (WLCSP-100 sans micro-vias). Débogage matériel assuré via Tag-Connect SWD (SWDIO/SWCLK/VCP UART) et télémétrie BLE.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-firmware">Debug</span>
-                            <span class="tag-pill tag-kicad">Arbitré</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t19" onclick="toggleTask('t19')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Revue par les pairs de Carte_V2 (Figeage & Contrôle croisé)</div>
-                        <div class="task-desc">Dossier Carte_V2 figé pour relecture externe par les pairs. DRC épuré (0 court-circuit, adaptation 50 Ω validée, isolation bord ≥ 0.20 mm JLCPCB).</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-kicad">Carte_V2</span>
-                            <span class="tag-pill tag-urgent">Revue Pairs</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t20" onclick="toggleTask('t20')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Audit & Contrôle de la Carte Capteurs V2 (Carte_Capteur_V2)</div>
-                        <div class="task-desc">Contrôle complet de la carte fille : MAX30101 (PPG), TMP117 (Temp), TPS61023DRLR (Boost +5V), TCA9517DR (Translateur I2C), connecteur Samtec 10 broches et nettoyage des annotations de schéma.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-kicad">Carte_Capteur</span>
-                            <span class="tag-pill tag-firmware">I2C & Optique</span>
-                        </div>
+                        <div class="task-title">Finaliser les petits achats restants</div>
+                        <div class="task-desc">Bracelet cuir marron <em>Quick Release</em> (vérifier entre-cornes <code>20/22 mm</code> et Ø trou <code>1,0 mm</code>), chargeur sans fil Qi (TX), ruban Kapton et cale mousse batterie (<code>TP8</code>).</div>
+                        <div class="task-tags"><span class="tag-pill tag-achat">Achats</span></div>
                     </div>
                 </div>
             </div>
 
-            <!-- MARDI 27 OCT -->
-            <div class="section-header" style="margin-top: 1.5rem;">
-                <div class="section-title">
-                    <span>🎨 Mardi 27 Octobre</span> — Conception du PCB Cadran (FR4 0.4 mm)
-                </div>
+            <div class="section-header" style="margin-top: 0.75rem;">
+                <div class="section-title">🔥 Rentrée (08 – 22 Janvier 2027) — Usinage, Assemblage &amp; Validation Finale</div>
+                <span class="section-progress" id="prog-jan">0/6</span>
             </div>
 
             <div class="tasks-list">
-                <div class="task-card completed" data-id="t7" onclick="toggleTask('t7')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a5" onclick="toggleTask('a5')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Création du projet KiCad Cadran & Board Outline</div>
-                        <div class="task-desc">Définir le contour circulaire précis aux cotes intérieures de la lunette/réhaut, épaisseur FR4 0.4 mm.</div>
-                        <div class="task-tags"><span class="tag-pill tag-cadran">Cadran</span></div>
+                        <div class="task-title">Déposer les carrures SLM chez l'usineur école (+ pion thermique)</div>
+                        <div class="task-desc">Alésage tour aux cotes finales, perçage + chanfrein 45° + taraudage lubrifié des poussoirs (taraud Horotec <code>Ø 2,50×0,20</code>), et tournage du disque thermique Inox 316L <code>Ø 4,00 × 0,80 mm</code>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-meca">Usinage École</span></div>
                     </div>
                 </div>
 
-                <div class="task-card completed" data-id="t8" onclick="toggleTask('t8')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a6" onclick="toggleTask('a6')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Découpe de la fenêtre OLED (6h) et perçage canon d'aiguilles</div>
-                        <div class="task-desc">Positionner au dixième de millimètre la fenêtre d'affichage CH1115 et le trou central pour les axes du Miyota 2035.</div>
-                        <div class="task-tags"><span class="tag-pill tag-cadran">Horlogerie</span></div>
+                        <div class="task-title">Réceptionner Carte_Capteur_V1 à Cergy</div>
+                        <div class="task-desc">Commande perso <code>#W2026122404242168</code> (4L <code>0,8 mm</code> Noir ENIG, approuvée DFM). Arrivée estimée entre le <strong>05 et le 08 Janvier 2027</strong>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-kicad">PCBA</span><span class="tag-pill tag-achat">Livraison</span></div>
                     </div>
                 </div>
 
-                <div class="task-card completed" data-id="t9" onclick="toggleTask('t9')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
+                <div class="task-card" data-id="a7" onclick="toggleTask('a7')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Graphisme des index horaires en dorure ENIG sur masque Noir Mat</div>
-                        <div class="task-desc">Tracer les index en cuivre nu avec dorure électrolytique or (ENIG) pour un rendu luxe, avec encoches d'alignement avec le posage O4.</div>
-                        <div class="task-tags"><span class="tag-pill tag-cadran">Design Luxe</span></div>
+                        <div class="task-title">Souder bobine Qi, J2 Samtec &amp; Carte_Capteur_V1 sur Carte_V2</div>
+                        <div class="task-desc">Intégration électrique complète de l'empilement carte mère + carte capteurs + bobine RX Würth <code>760308101309</code>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-kicad">Soudure</span></div>
+                    </div>
+                </div>
+
+                <div class="task-card" data-id="a8" onclick="toggleTask('a8')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
+                    <div class="task-info">
+                        <div class="task-title">Assembler la montre complète</div>
+                        <div class="task-desc">Collage verre fond <code>Ø 12 mm</code> (colle UV), pont thermique + pad Würth <code>WE-TGF 2,0 mm</code>, pose cadran/aiguilles (posage <code>O4</code>), joint <code>38×1</code> graissé et fermeture <code>Base</code> SLA / carrure 316L.</div>
+                        <div class="task-tags"><span class="tag-pill tag-meca">Assemblage</span></div>
+                    </div>
+                </div>
+
+                <div class="task-card" data-id="a9" onclick="toggleTask('a9')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
+                    <div class="task-info">
+                        <div class="task-title">Tester étanchéité Witschi à sec &amp; capteurs biométriques</div>
+                        <div class="task-desc">Validation étanchéité sur banc Witschi, test <code>MAX30101</code> (PPG), <code>TMP117</code> (température) et charge sans fil Qi.</div>
+                        <div class="task-tags"><span class="tag-pill tag-meca">Witschi</span><span class="tag-pill tag-firmware">Tests HW</span></div>
+                    </div>
+                </div>
+
+                <div class="task-card" data-id="a10" onclick="toggleTask('a10')">
+                    <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
+                    <div class="task-info">
+                        <div class="task-title">Finaliser le firmware (STOP2 &amp; autonomie) — Fin 22 Janvier</div>
+                        <div class="task-desc">Réactivation veille ultra-basse consommation <code>STOP2</code> (<code>EXTI</code> + <code>RTC</code>), validation finale BLE/UX et clôture projet le <strong>22 Janvier 2027</strong>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-firmware">Firmware</span><span class="tag-pill tag-urgent">22 Jan</span></div>
                     </div>
                 </div>
             </div>
 
-            <!-- MERCREDI 28 OCT -->
-            <div class="section-header" style="margin-top: 1.5rem;">
-                <div class="section-title">
-                    <span>⚙️ Mercredi 28 Octobre</span> — Figeage CAO 3D & Préparation SLM Inox 316L
-                </div>
-            </div>
-
-            <div class="tasks-list">
-                <div class="task-card" data-id="t10" onclick="toggleTask('t10')" style="border: 2px solid var(--accent-cyan); background: rgba(0, 229, 255, 0.08); box-shadow: var(--glow-cyan);">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
+            <!-- Collapsible Archive -->
+            <details class="archive-details">
+                <summary>
+                    <span>✅ Historique terminé (Octobre – 25 Décembre 2026) — cliquer pour déplier</span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:#34d399;">Tout validé ✔</span>
+                </summary>
+                <div class="archive-grid">
+                    <div class="archive-box">
+                        <h4>Électronique &amp; PCB</h4>
+                        <ul>
+                            <li>Audit 360° &amp; Sprint V2.1 bouclés (<code>ERC=0</code>, <code>DRC=0</code> sur les 3 PCB).</li>
+                            <li>Polarité <code>LIR3048</code>, switch OLED <code>Q1/Q2</code>, <code>TCA9517DR</code>, boost <code>TPS61023</code>, keepout <code>ANT1</code> 6 couches &amp; ligne 50 Ω <code>JLC06081H-2116</code>.</li>
+                            <li><code>Carte_V2</code> PCBA (<code>#W2026112203094487</code>) reçue (11 Déc), soudée (<code>BT1</code>, <code>C39</code> OLED, <code>Miyota 2035</code>).</li>
+                            <li><code>Cadran</code> V1 commandé par l'école (30 Nov) ; remboursements <code>COB202611130128967</code> clôturés.</li>
+                            <li><code>Carte_Capteur_V1</code> recommandée en perso (23 Déc, <code>269,01 €</code>) et <strong>approuvée DFM</strong> (<code>#W2026122404242168</code>).</li>
+                        </ul>
                     </div>
-                    <div class="task-info">
-                        <div class="task-title" style="color: var(--accent-cyan); font-weight: 700;">⭐ Validation Finale Assemblage 3D post-correctifs V2.1 (Montre.SLDASM = 0 collision critique)</div>
-                        <div class="task-desc">Relancer la détection d'interférences SolidWorks 2026 sur <code>Montre.SLDASM</code> une fois les correctifs <code>t21..t26</code> appliqués (rehausse saphir +1.35/+1.60 mm, poche Samtec 0.95 mm, portée O-ring Ø39.25/Ø40.75 à 25 %, dégagement OLED &amp; IC3, réparation des 18 contraintes en erreur) avant export STEP définitif.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-urgent">Priorité Immédiate</span>
-                            <span class="tag-pill tag-meca">Assemblage 3D</span>
-                            <span class="tag-pill tag-cadran">Chaîne de cotes</span>
-                        </div>
+                    <div class="archive-box">
+                        <h4>Firmware &amp; Outils</h4>
+                        <ul>
+                            <li><code>FUS v2.1.0</code> + <code>BLE Stack v1.23.0</code> installés sur CPU2.</li>
+                            <li>Bootloader <code>BLE_Ota_SmileWatch</code> + OTA sans fil (<code>flash_ble_ota.py</code>) validés.</li>
+                            <li><code>ADC1 VBAT</code>, profils <code>BAS/DIS/HRS/CTS/HID</code>, <code>ANCS iOS</code>, <code>NUS/Gadgetbridge</code>, OLED <code>CH1115</code> &amp; UX carrousel fonctionnels.</li>
+                        </ul>
                     </div>
-                </div>
-
-                <div class="task-card completed" data-id="t11" onclick="toggleTask('t11')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Dépôt des devis & Lancement commandes Hardware (Carrure SLM 316L + PCB JLCPCB)</div>
-                        <div class="task-desc">Dossiers de production <strong>Carte Capteurs V1</strong> (PCBA 4L 0.8 mm ENIG) et <strong>Cadran Horloger</strong> (2L 0.4 mm LeadFree HASL nu) transmis le 13 Nov à 13h34 à Laurent Fiack pour commande groupée école JLCPCB. <strong>30 Nov :</strong> <code>Carte_Capteur_V1</code> + <code>Cadran</code> passés en commande par l'école ✅. Reste à suivre : devis SLM 316L (en transit) + réusinage CNC carrure.</div>
-                        <div class="task-tags">
-                            <span class="tag-pill tag-kicad">Capteurs &amp; Cadran Transmis</span>
-                            <span class="tag-pill tag-meca">SLM 316L &amp; CNC</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="task-card" data-id="t12" onclick="toggleTask('t12')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Lancement de l'impression 3D du Posage O4</div>
-                        <div class="task-desc">Imprimer en résine ou filament le posage de montage horloger O4 pour sécuriser l'assemblage cadran/aiguilles.</div>
-                        <div class="task-tags"><span class="tag-pill tag-meca">Outillage O4</span></div>
+                    <div class="archive-box">
+                        <h4>Mécanique &amp; Logistique</h4>
+                        <ul>
+                            <li>Portée saphir <code>+1,35 mm</code>, inversion clips &amp; vérifs <code>P0-MECA-6</code> / <code>P1-MECA-10</code> faites.</li>
+                            <li>Reçus : 4× <code>Miyota 2035</code>, taraud Horotec, 8× poussoirs, glaces/joints, <code>O-ring 38×1</code>, pad <code>WE-TGF 2,0 mm</code>, <code>Samtec J2</code>, <code>Harwin S1921-46R</code>, bobine Qi RX.</li>
+                            <li>Ancien lot SLM <code>#W2026111717260831</code> perdu ; recommande V2.2 <code>#W2026120803370644</code> <strong>livrée le 24 Déc</strong>.</li>
+                            <li>Pont thermique JLCCNC <code>SMS2612013002766</code> annulé (basculé vers l'usineur école).</li>
+                        </ul>
                     </div>
                 </div>
-            </div>
-
-            <!-- JEUDI 29 OCT -->
-            <div class="section-header" style="margin-top: 1.5rem;">
-                <div class="section-title">
-                    <span>📦 Jeudi 29 Octobre</span> — Commandes Outillages, Mousses & Consommables
-                </div>
-            </div>
-
-            <div class="tasks-list">
-                <div class="task-card completed" data-id="t13" onclick="toggleTask('t13')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Commander le taraud pour les vis de poussoirs</div>
-                        <div class="task-desc">✅ Micro-taraud Horotec Ø2.50×0.20 reçu le 18 Nov 2026 (Cousins UK #3064648).</div>
-                        <div class="task-tags"><span class="tag-pill tag-kicad">Outillage</span></div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t14" onclick="toggleTask('t14')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Commander les pads thermiques et le pont thermique</div>
-                        <div class="task-desc">✅ <strong>Pad thermique :</strong> échantillon gratuit Würth <code>WE-TGF</code> <code>2,0 mm</code> demandé le <code>01 Déc</code> (jeu CAO <code>1,38 mm</code> &times; <code>Ø 2,8 mm</code> &rarr; <strong>31 % d'écrasement</strong>).<br>⚠️ <strong>Pont thermique (03 Déc) :</strong> découpe laser JLCCNC Inox 304 (<code>Ø 3,90 mm &times; ép. 0,8 mm</code>) en attente de réponse du support JLCCNC (annuler <em>standard hardware</em>). Reste : cale élastomère batterie <code>LIR3048</code>.</div>
-                        <div class="task-tags"><span class="tag-pill tag-meca">Thermique</span></div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t15" onclick="toggleTask('t15')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Vérifier la mousse Poron du vibreur haptique</div>
-                        <div class="task-desc">✅ Mousse Poron vibreur confirmée en stock (19 Nov).</div>
-                        <div class="task-tags"><span class="tag-pill tag-meca">Haptique</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VENDREDI 30 AU DIMANCHE 01 NOV -->
-            <div class="section-header" style="margin-top: 1.5rem;">
-                <div class="section-title">
-                    <span>🚀 Vendredi 30 Octobre au Dimanche 01 Novembre</span> — Revue Finale & Déclenchement Commandes
-                </div>
-            </div>
-
-            <div class="tasks-list">
-                <div class="task-card completed" data-id="t16" onclick="toggleTask('t16')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Inspection couche par couche des Gerbers (Carte Mère, Capteurs, Cadran)</div>
-                        <div class="task-desc">✅ Gerbers, BOM et CPL contrôlés avant envoi en production.</div>
-                        <div class="task-tags"><span class="tag-pill tag-kicad">Gerbers</span></div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t17" onclick="toggleTask('t17')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">Vérification finale des stocks LCSC / JLCPCB SMT</div>
-                        <div class="task-desc">✅ Tous les composants CMS validés et payés (`U2`, `IC1`, `IC8`, `FL1`, `TH1=C77131`, `Y2=C2450044`).</div>
-                        <div class="task-tags"><span class="tag-pill tag-kicad">BOM SMT</span></div>
-                    </div>
-                </div>
-
-                <div class="task-card completed" data-id="t18" onclick="toggleTask('t18')">
-                    <div class="task-checkbox-wrap">
-                        <div class="custom-checkbox">✔</div>
-                    </div>
-                    <div class="task-info">
-                        <div class="task-title">🔥 DÉCLENCHEMENT DES COMMANDES (Panier JLCPCB PCBA + SLM Inox 316L)</div>
-                        <div class="task-desc">✅ Commandé : PCBA <code>Carte_V2</code> (<code>#W2026112203094487</code>), <code>Carte_Capteur_V1</code> &amp; <code>Cadran</code> (école), et 4&times; carrures SLM 316L (<code>#W2026111717260831</code>, en transit).</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Jalon Majeur</span></div>
-                    </div>
-                </div>
-            </div>
-
+            </details>
         </div>
 
-        <!-- TAB 2: INVENTAIRE -->
+        <!-- TAB 2: INVENTAIRE & BUDGET -->
         <div id="tab-inventory" class="tab-content">
+
+            <div class="budget-strip">
+                <div class="budget-total">
+                    <div class="label">Dépenses connues (25 Déc)</div>
+                    <div class="amount">~1 217 €</div>
+                </div>
+                <div class="budget-items">
+                    <span>Carte_V2 PCBA : <strong>~450 €</strong></span>
+                    <span>Carte_Capteur_V1 : <strong>269,01 €</strong></span>
+                    <span>Cousins UK (3 cmd) : <strong>£287.83 (~342 €)</strong></span>
+                    <span>Carrures SLM (2×40 €) : <strong>80 €</strong></span>
+                    <span>Batteries LIR3048 : <strong>60 €</strong></span>
+                    <span>O-ring 38×1 : <strong>10,24 €</strong></span>
+                    <span>Écrans OLED : <strong>~6 €</strong></span>
+                </div>
+            </div>
+
             <div class="inventory-card">
                 <table class="inv-table">
                     <thead>
                         <tr>
                             <th>Composant / Sous-ensemble</th>
-                            <th>Référence Technique</th>
-                            <th>Usage dans la montre</th>
-                            <th>Statut Appro</th>
+                            <th>Référence</th>
+                            <th>Usage</th>
+                            <th>Statut</th>
                         </tr>
                     </thead>
-                                        <tbody id="inventory-tbody">
+                    <tbody id="inventory-tbody">
                         <tr>
-                            <td><strong>Écran micro-OLED 0.5"</strong></td>
-                            <td>Topwin QG-8848TSWYG02 (CH1115, 88x48)</td>
-                            <td>Affichage numérique 6h (x2)</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (Datasheet 14p @ 0.62mm validée)</span></td>
+                            <td><strong>Carte Mère V2 (PCBA)</strong></td>
+                            <td><code>#W2026112203094487</code> (5 PCB + 2 PCBA)</td>
+                            <td>Électronique principale STM32WB55</td>
+                            <td><span class="status-badge status-stock">✅ Reçue, soudée &amp; BLE OTA OK</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Batterie Rechargeable</strong></td>
-                            <td>LIR3048 Li-ion (3.7V - 280 mAh)</td>
-                            <td>Alimentation principale montre (x2)</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (En stock)</span></td>
+                            <td><strong>Carrures SLM 316L V2.2 (×4)</strong></td>
+                            <td><code>#W2026120803370644</code> / <code>GFFR26348196777174</code></td>
+                            <td>Boîtier inox (test &amp; mesures 29 Déc)</td>
+                            <td><span class="status-badge status-stock">✅ Livrées le 24 Déc (07h34)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Mouvement Horloger Quartz</strong></td>
-                            <td>Miyota 2035 (Modifié 2 fils)</td>
-                            <td>Aiguilles analogiques (x2 montres)</td>
-                            <td><span class="status-badge status-stock">✅ 4 en stock (2 atelier + 2 neufs reçus le 18 Nov — #3064648)</span></td>
+                            <td><strong>Écran micro-OLED 0.5" (×2)</strong></td>
+                            <td>Topwin QG-8848TSWYG02 (CH1115, 88×48)</td>
+                            <td>Affichage numérique à 6h</td>
+                            <td><span class="status-badge status-stock">✅ Reçu</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Jeux d'aiguilles</strong></td>
-                            <td>Heures & Minutes Miyota 2035</td>
-                            <td>Affichage analogique (x2)</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (En stock)</span></td>
+                            <td><strong>Batterie Rechargeable (×2)</strong></td>
+                            <td>LIR3048 Li-ion (3.7 V – 280 mAh)</td>
+                            <td>Alimentation montre</td>
+                            <td><span class="status-badge status-stock">✅ Reçue</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Verre principal (Saphir)</strong></td>
-                            <td>Glace saphir plat supérieur</td>
-                            <td>Protection face avant (x2)</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (En stock)</span></td>
+                            <td><strong>Mouvements Quartz (×4)</strong></td>
+                            <td>Miyota 2035 (2 atelier + 2 neufs <code>#3064648</code>)</td>
+                            <td>Aiguilles analogiques</td>
+                            <td><span class="status-badge status-stock">✅ 4 en stock</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Joint en I (Glace saphir)</strong></td>
-                            <td>Joint Téflon/Hytrel profil en I</td>
-                            <td>Chassage étanche saphir supérieur</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (En stock)</span></td>
+                            <td><strong>Jeux d'aiguilles (×2)</strong></td>
+                            <td>Heures &amp; Minutes Miyota 2035</td>
+                            <td>Affichage analogique</td>
+                            <td><span class="status-badge status-stock">✅ Reçus</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Verre bottom (Inférieur) 12 mm</strong></td>
-                            <td>Glace minérale trempée Ø12 mm</td>
-                            <td>Fenêtre capteur PPG MAX30101 (x2)</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (En stock)</span></td>
+                            <td><strong>Micro-taraud poussoirs</strong></td>
+                            <td>Horotec Ø2.50×0.20 (<code>#3064648</code>)</td>
+                            <td>Taraudage carrure SLM 316L</td>
+                            <td><span class="status-badge status-stock">✅ Reçu (18 Nov)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Boutons poussoirs (x8)</strong></td>
-                            <td>4&times; C9116 (Ø4.00&times;Ø2.30) + 4&times; C9117 (Ø4.00&times;Ø2.50 SS)</td>
-                            <td>Boutons physiques étanches (2 par montre + rechange)</td>
-                            <td><span class="status-badge status-stock">✅ 8/8 reçus : 4&times; C9116 (Oct) + 4&times; C9117 (Cousins UK #3068804, reçus 29 Nov)</span></td>
+                            <td><strong>Glaces &amp; Joints (saphir + fond)</strong></td>
+                            <td>Saphir plat + joint en I + verre fond Ø12 mm (<code>#3064648</code>)</td>
+                            <td>Face avant &amp; fenêtre PPG</td>
+                            <td><span class="status-badge status-stock">✅ Reçus</span></td>
                         </tr>
                         <tr>
                             <td><strong>Colle UV optique</strong></td>
                             <td>Adhésif acrylique polymérisable UV</td>
-                            <td>Scellement étanche du verre bottom 12 mm</td>
-                            <td><span class="status-badge status-stock">✅ En Stock atelier</span></td>
+                            <td>Scellement verre fond Ø12 mm</td>
+                            <td><span class="status-badge status-stock">✅ En stock atelier</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Joints & Glaces (Cousins UK)</strong></td>
-                            <td>Joints en I saphir 35mm, Glaces minérales 35mm &amp; O-ring</td>
-                            <td>Étanchéité radiale, chassage saphir &amp; glaces de fond</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (18 Nov 2026) — même colis Cousins UK #3064648</span></td>
+                            <td><strong>Boutons poussoirs (×8)</strong></td>
+                            <td>4× C9116 + 4× C9117 (<code>#3068804</code>)</td>
+                            <td>Commandes physiques étanches</td>
+                            <td><span class="status-badge status-stock">✅ 8/8 reçus</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Mousses Poron &amp; Adhésifs</strong></td>
-                            <td>Poron microcellulaire + Kapton + cale batterie</td>
-                            <td>Amortisseur vibreur 4.5mm &amp; maintien LIR3048</td>
-                            <td><span class="status-badge status-ordered">🟡 Mousse vibreur OK — Prévoir Kapton &amp; calage batterie (TP8)</span></td>
+                            <td><strong>Joint torique O-ring (×2)</strong></td>
+                            <td>38×1 mm (123Roulement <code>#C81189729</code>)</td>
+                            <td>Étanchéité Base / Carrure</td>
+                            <td><span class="status-badge status-stock">✅ Reçus (03 Déc)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Pad &amp; Pont Thermique (TMP117)</strong></td>
-                            <td>Würth WE-TGF 2,0 mm + Disque Inox 304 (Ø4,00×0,8 mm)</td>
-                            <td>Interface thermique peau ↔ TMP117 (jeu 1,38 mm → 31 %)</td>
-                            <td><span class="status-badge status-ordered">✅ Pad WE-TGF 2,0 mm reçu (04 Déc) | ❌ JLCCNC <code>SMS2612013002766</code> annulé — piste usineur école en cours</span></td>
+                            <td><strong>Connecteur J2 &amp; Ressort BT1</strong></td>
+                            <td>Samtec <code>TW-05-02-G-D-157-075</code> + Harwin <code>S1921-46R</code></td>
+                            <td>Liaison inter-cartes &amp; contact batterie</td>
+                            <td><span class="status-badge status-stock">✅ Reçus (16 Déc)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Joint Torique O-ring (38×1)</strong></td>
-                            <td>O-ring 38×1 mm (123Roulement #C81189729)</td>
-                            <td>Étanchéité radiale Base / Carrure (alésage Ø39 mm)</td>
-                            <td><span class="status-badge status-stock">✅ 2&times; Reçus (04 Déc 2026) — Chronopost XR748588386TS</span></td>
+                            <td><strong>Bobine Qi RX (échantillon)</strong></td>
+                            <td>Würth WE 760308101309</td>
+                            <td>Recharge sans fil (réception)</td>
+                            <td><span class="status-badge status-stock">✅ Reçue (12 Nov)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Hors-PCBA à acheter (J2/J1 &amp; BT1)</strong></td>
-                            <td>Samtec TW-05-02-G-D-157-075 + Harwin S1921-46R</td>
-                            <td>Liaison inter-cartes (3,99 mm) &amp; contact + batterie</td>
-                            <td><span class="status-badge status-stock">✅ Harwin S1921-46R &amp; Samtec J2 reçus (16 Déc)</span></td>
+                            <td><strong>Pad thermique (TMP117)</strong></td>
+                            <td>Würth WE-TGF 2,0 mm (<code>40011020</code>)</td>
+                            <td>Interface peau ↔ TMP117 (31 % comp.)</td>
+                            <td><span class="status-badge status-stock">✅ Reçu (03 Déc)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Bracelet Cuir Marron (Quick Release)</strong></td>
-                            <td>Cuir marron + pompes rapides (vérif entre-cornes 20/22 mm)</td>
-                            <td>Port au poignet (x1–2)</td>
-                            <td><span class="status-badge status-todo">🛒 À commander (vérif Ø trou cornes 1,0 mm)</span></td>
+                            <td><strong>Mousse Poron vibreur</strong></td>
+                            <td>Poron microcellulaire</td>
+                            <td>Amortisseur moteur haptique</td>
+                            <td><span class="status-badge status-stock">✅ En stock</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Taraud & 2 Mouvements Miyota</strong></td>
-                            <td>Micro-taraud Horotec Ø2.50×0.20 + 2× Miyota 2035 (Cousins UK #3064648)</td>
-                            <td>Filetage poussoirs carrure & motorisation analogique garantie</td>
-                            <td><span class="status-badge status-ok">✅ Reçu (18 Nov 2026) — Cousins UK #3064648</span></td>
+                            <td><strong>Carte Capteurs V1 (×2)</strong></td>
+                            <td><code>#W2026122404242168</code> (4L 0.8 mm Noir ENIG)</td>
+                            <td>MAX30101 PPG &amp; TMP117 Temp</td>
+                            <td><span class="status-badge status-ordered">🚚 Approuvée DFM — Cergy est. 05–08 Jan</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Bobines Qi Würth (Échantillons)</strong></td>
-                            <td>WE 760308101309 (Qi RX)</td>
-                            <td>Recharge sans fil Smilewatch</td>
-                            <td><span class="status-badge status-stock">✅ Reçu le 12 Nov (Échantillon Würth)</span></td>
+                            <td><strong>Cadran Horloger V1 (×5)</strong></td>
+                            <td>2L 0.4 mm Noir / LeadFree HASL nu</td>
+                            <td>Habillage &amp; index sous aiguilles</td>
+                            <td><span class="status-badge status-ordered">🚚 Commandé par l'école (30 Nov)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Composants CMS (Pré-commande JLCPCB)</strong></td>
-                            <td>STM32WB55, BQ51003, DRV2605L, MLPF-WB55-02E3, ANT1, Y1, Y2, Q3, M1</td>
-                            <td>Cartes mères V2 (PCBA)</td>
-                            <td><span class="status-badge status-stock">✅ Reçu (confirmé 11 Déc, DHL <code>7960154403</code>) — PCBA #W2026112203094487 (5 PCB + 2 PCBA, X-ray OK) | Remboursements COB202611130128967 réglés ✅</span></td>
+                            <td><strong>Pont thermique Inox 316L</strong></td>
+                            <td>Disque Ø4,00 × 0,80 mm (JLCCNC annulé)</td>
+                            <td>Pastille contact peau ↔ pad WE-TGF</td>
+                            <td><span class="status-badge status-todo">🔧 À usiner à l'école (08 Jan)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Carte Fille Capteurs (JLCPCB PCBA)</strong></td>
-                            <td>Carte_Capteur_V1 (4L 0.8 mm Noir ENIG + PCBA 2 faces &times;2 ex)</td>
-                            <td>Biomédical PPG MAX30101 &amp; Température TMP117</td>
-                            <td><span class="status-badge status-ordered">✅ Commandée (23 Déc) &amp; Approuvée DFM (<code>#W2026122404242168</code> — <code>Carte_Capteur_V1_Y6</code> / <code>SMT026122366879</code>) — Livr. Cergy est. 05–08 Jan</span></td>
+                            <td><strong>Base inférieure (fond)</strong></td>
+                            <td><code>Base.SLDPRT</code> (résine SLA)</td>
+                            <td>Logement capteurs, batterie &amp; O-ring</td>
+                            <td><span class="status-badge status-todo">🛒 À ajuster &amp; commander (29–31 Déc)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Cadran Horloger (JLCPCB Nu)</strong></td>
-                            <td>Cadran V1 (2L 0.4 mm Noir / LeadFree HASL nu &times;5 ex)</td>
-                            <td>Habillage montre &amp; index sous aiguilles</td>
-                            <td><span class="status-badge status-ordered">✅ Commandé par l'école (MàJ 30 Nov) — 2L 0.4 mm LeadFree HASL nu &times;5</span></td>
+                            <td><strong>Bracelet cuir marron</strong></td>
+                            <td>Quick Release (vérif 20/22 mm, Ø trou 1,0 mm)</td>
+                            <td>Port au poignet</td>
+                            <td><span class="status-badge status-todo">🛒 À commander</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Carrures Principales Inox 316L (x4)</strong></td>
-                            <td>Impression 3D Métal SLM 316L (<code>carrure_fabrication.SLDPRT</code>, JLC3DP) + Alésage tour + Chanfrein 45° &amp; Taraudage maison</td>
-                            <td>Structure mécanique, lunette et cornes (<strong>x4</strong> pour marge usinage/taraudage/étanchéité)</td>
-                            <td><span class="status-badge status-ordered">🔄 Lot #W2026111717260831 perdu | ✅ Recommande V2.2 <code>#W2026120803370644</code> (<code>YT2634500717553282</code> / GOFO <code>GFFR26348196777174</code>) : <strong>livrée en boîte aux lettres le 24 Déc à 07h34</strong> (test le 29 Déc)</span></td>
+                            <td><strong>Chargeur sans fil Qi (TX)</strong></td>
+                            <td>Socle/émetteur Qi standard</td>
+                            <td>Recharge montre</td>
+                            <td><span class="status-badge status-todo">🛒 À commander</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Bases Inférieures (Fond de boîte)</strong></td>
-                            <td>Impression Résine Haute Précision Extérieure (SLA)</td>
-                            <td>Logement capteurs (TMP117, MAX30101), batterie & O-ring (x2)</td>
-                            <td><span class="status-badge status-todo">🟡 Retour proto résine (21 Nov) : clipsage &amp; gorge Ø37,5 mm à reprendre — figeage &amp; commande SLA après réception carrures SLM</span></td>
+                            <td><strong>Ruban Kapton &amp; cale batterie</strong></td>
+                            <td>Isolant polyimide + mousse maintien <code>TP8</code></td>
+                            <td>Isolation &amp; maintien LIR3048</td>
+                            <td><span class="status-badge status-todo">🛒 À prévoir</span></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- TAB 3: ROADMAP GLOBALE -->
+        <!-- TAB 3: ROADMAP -->
         <div id="tab-roadmap" class="tab-content">
-            <div class="tasks-list">
-                <div class="task-card completed">
-                    <div class="task-info">
-                        <div class="task-title">✅ S1–S5 (26 Oct – 29 Nov) : Audit 360°, Sprint V2.1 &amp; Commandes Hardware Lancées</div>
-                        <div class="task-desc">Figeage KiCad V2.1 (<code>ERC=0 / DRC=0</code>), lancement PCBA <code>Carte_V2</code> (<code>#W2026112203094487</code>), commande école <code>Carte_Capteur_V1</code> &amp; <code>Cadran</code>, commande 4&times; carrures SLM 316L (<code>#W2026111717260831</code>), réception taraud/Miyota/poussoirs (8/8).</div>
-                        <div class="task-tags"><span class="tag-pill tag-kicad">Terminé</span></div>
-                    </div>
+            <div class="roadmap-list">
+                <div class="roadmap-item done">
+                    <div class="roadmap-title">✅ S1–S5 (26 Oct – 29 Nov) — Audit 360°, KiCad V2.1 &amp; Commandes</div>
+                    <div class="roadmap-desc"><code>ERC=0 / DRC=0</code> sur les 3 PCB, PCBA <code>Carte_V2</code> lancé, commandes Cousins UK (Miyota, taraud, poussoirs, glaces/joints) reçues.</div>
                 </div>
-                <div class="task-card" style="border-color: rgba(0, 229, 255, 0.45); background: rgba(0, 229, 255, 0.06);">
-                    <div class="task-info">
-                        <div class="task-title">📍 S6 (30 Nov – 06 Déc) : Semaine En Cours — Réception Carrures SLM, O-ring &amp; Prépa Base SLA</div>
-                        <div class="task-desc"><strong>01 Déc :</strong> PCBA <code>#W2026112203094487</code> en prod ✅, O-ring <code>38&times;1</code> expédié Chronopost (est. 04–08 Déc), échantillon Würth <code>WE-TGF</code> <code>2,0 mm</code> + découpe laser pont thermique commandés ✅.<br><strong>À boucler cette semaine :</strong> commander <code>S1921-46R</code> + <code>Samtec TW-05-02-G-D-157-075</code>, réceptionner les 4 carrures SLM (YunExpress/GOFO), ajuster <code>Base.SLDPRT</code> (gorge <code>Ø 37,5 mm</code> + clips) et lancer l'impression SLA.</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Semaine En Cours</span></div>
-                    </div>
+                <div class="roadmap-item done">
+                    <div class="roadmap-title">✅ S6–S7 (30 Nov – 15 Déc) — Bring-Up Carte_V2, BLE OTA &amp; OLED</div>
+                    <div class="roadmap-desc"><code>Carte_V2</code> reçue (11 Déc), <code>FUS v2.1.0</code> + BLE Stack <code>v1.23.0</code>, OTA sans fil validé, OLED <code>CH1115</code> et boutons OK, <code>O-ring</code> + pad <code>WE-TGF</code> reçus.</div>
                 </div>
-                <div class="task-card completed">
-                    <div class="task-info">
-                        <div class="task-title">✅ S7 (07 – 15 Déc) : Bring-Up Carte_V2, BLE OTA &amp; OLED Validés</div>
-                        <div class="task-desc"><strong>15 Déc (Carte_V2 au banc) :</strong> Alim <code>3,8 V</code> / <code>3,26 V</code> OK, quartz <code>Y1</code> (32 MHz) &amp; <code>Y2</code> (32,768 kHz) OK, FUS <code>v2.1.0</code> + BLE Stack <code>v1.23.0</code> flashés sur CPU2, bootloader <code>BLE_Ota_SmileWatch</code> + script PC <code>flash_ble_ota.py</code> validés en Bluetooth (<code>-56 dBm</code>, 19 s), OLED <code>CH1115</code> centré/orienté, boutons V2 (<code>PB1</code>/<code>PC5</code>) et Miyota fonctionnels. <em>(Reste : <code>Carte_Capteur</code>, réactivation <code>STOP2</code>, reprise carrures).</em></div>
-                        <div class="task-tags"><span class="tag-pill tag-kicad">Validé 15 Déc</span></div>
-                    </div>
+                <div class="roadmap-item done">
+                    <div class="roadmap-title">✅ 16 – 24 Déc — Montre #1 Soudée, Capteur Approuvé DFM &amp; SLM Livrées</div>
+                    <div class="roadmap-desc">Montre #1 assemblée sur <code>Carte_V2</code>, firmware avancé (<code>ADC1</code>, <code>HID</code>, <code>ANCS</code>, <code>Gadgetbridge</code>), <code>Carte_Capteur_V1</code> recommandée en perso (<code>269,01 €</code>, approuvée DFM), et carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong>.</div>
                 </div>
-                <div class="task-card" style="opacity: 0.85;">
-                    <div class="task-info">
-                        <div class="task-title">⏸️ Trêve Hivernale (16 Déc – 07 Jan 2027)</div>
-                        <div class="task-desc">Fermeture école / pause projet : si le colis PCBA arrive après le 16 Déc, les tests matériels reprendront le <strong>08 Janvier</strong> (firmware continué en temps masqué si besoin).</div>
-                        <div class="task-tags"><span class="tag-pill tag-cadran">Pause</span></div>
-                    </div>
+                <div class="roadmap-item current">
+                    <div class="roadmap-title">📍 25 – 31 Déc (Étape en cours) — Test SLM &amp; Commande Base SLA</div>
+                    <div class="roadmap-desc">Mesures carrures le <strong>29 Déc</strong>, mise à jour de <code>Base.SLDPRT</code> et commande SLA avant le <strong>31 Déc</strong> (livraison ~07–10 Jan).</div>
                 </div>
-                <div class="task-card" style="border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08);">
-                    <div class="task-info">
-                        <div class="task-title">🔥 S8–S9 (08 – 22 Jan 2027) : Sprint Final — Assemblage Complet, Étanchéité &amp; Fin Définitive</div>
-                        <div class="task-desc">Soudures manuelles hors-PCBA (<code>C39</code>, <code>J2</code>, <code>BT1/TP8</code>, bobines Qi &amp; Miyota), assemblage dans <code>Base</code> SLA + carrures 316L, pose cadran/aiguilles (posage O4), collage verre Ø12 mm + pont thermique, test d'étanchéité Witschi à sec, et validation firmware finale le <strong>22 Janvier</strong>.</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Fin Définitive 22 Jan</span></div>
-                    </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-title">🚚 05 – 10 Jan 2027 — Réceptions Critiques</div>
+                    <div class="roadmap-desc">Arrivée <code>Carte_Capteur_V1</code> à Cergy (est. 05–08 Jan) et réception <code>Base</code> SLA.</div>
+                </div>
+                <div class="roadmap-item final">
+                    <div class="roadmap-title">🔥 08 – 22 Jan 2027 — Sprint Final &amp; Clôture</div>
+                    <div class="roadmap-desc">Usinage carrures &amp; pion thermique à l'école, soudures finales (Qi, <code>J2</code>, <code>Carte_Capteur_V1</code>), assemblage complet, test Witschi à sec et firmware <code>STOP2</code> final.</div>
                 </div>
             </div>
         </div>
     </main>
 
     <footer class="footer-bar">
-        <div>Projet Smilewatch — Sauvegarde automatique locale (LocalStorage).</div>
-        <div style="display: flex; gap: 0.75rem;">
+        <div>Projet Smilewatch V2 — Sauvegarde locale automatique (LocalStorage).</div>
+        <div style="display: flex; gap: 0.65rem;">
             <button class="btn" onclick="exportProgress()">📋 Copier le statut</button>
             <button class="btn btn-cyan" onclick="resetTasks()">🔄 Réinitialiser</button>
         </div>
     </footer>
 
-    <div id="toast">Statut copié dans le presse-papier !</div>
+    <div id="toast">Action effectuée</div>
 
     <script>
-        const STORAGE_KEY = 'smilewatch_v2_tasks_state_v5';
-        
-        // Initial state (Updated 01 Dec 2026)
-        let taskState = {};
+        const STORAGE_KEY = 'smilewatch_v2_tasks_state_v6';
 
         const DEFAULT_STATE = {
-            t1: true, t2: true, t3: true, t4: true, t5: true, t6: true, t19: true, t20: true,
-            t7: true, t8: true, t9: true, t11: true, t12: false, t13: true, t14: true, t15: true, t16: true, t17: true, t18: true,
-            t21: true, t22: false, t23: true, t24: true, t25: false, t26: false, t27: true, t28: true,
-            t10: false
+            a1: false, a2: false, a3: false, a4: false,
+            a5: false, a6: false, a7: false, a8: false, a9: false, a10: false
         };
+
+        let taskState = {};
 
         function loadState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    taskState = Object.assign({}, DEFAULT_STATE, JSON.parse(saved));
-                } else {
-                    taskState = Object.assign({}, DEFAULT_STATE);
-                }
-            } catch(e) {
-                console.error("Erreur chargement localStorage", e);
+                taskState = saved
+                    ? Object.assign({}, DEFAULT_STATE, JSON.parse(saved))
+                    : Object.assign({}, DEFAULT_STATE);
+            } catch (e) {
                 taskState = Object.assign({}, DEFAULT_STATE);
             }
             applyState();
@@ -1303,8 +1193,8 @@
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(taskState));
-            } catch(e) {
-                console.error("Erreur sauvegarde localStorage", e);
+            } catch (e) {
+                console.error('Erreur localStorage', e);
             }
             updateStats();
         }
@@ -1313,32 +1203,27 @@
             taskState[id] = !taskState[id];
             saveState();
             applyState();
-            showToast(taskState[id] ? "Tâche validée ! Bravo 🚀" : "Tâche remise à faire");
+            showToast(taskState[id] ? 'Tâche validée !' : 'Tâche remise à faire');
         }
 
         function applyState() {
-            const cards = document.querySelectorAll('.task-card[data-id]');
-            cards.forEach(card => {
+            document.querySelectorAll('.task-card[data-id]').forEach(card => {
                 const id = card.getAttribute('data-id');
-                if (taskState[id]) {
-                    card.classList.add('completed');
-                } else {
-                    card.classList.remove('completed');
-                }
+                card.classList.toggle('completed', Boolean(taskState[id]));
             });
             updateStats();
+        }
+
+        function updateSectionProgress(ids, elId) {
+            const done = ids.filter(id => taskState[id]).length;
+            const el = document.getElementById(elId);
+            if (el) el.innerText = `${done}/${ids.length}`;
         }
 
         function updateStats() {
             const cards = document.querySelectorAll('.task-card[data-id]');
             const total = cards.length;
-            let done = 0;
-            
-            cards.forEach(card => {
-                const id = card.getAttribute('data-id');
-                if (taskState[id]) done++;
-            });
-
+            const done = Array.from(cards).filter(c => taskState[c.getAttribute('data-id')]).length;
             const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
             document.getElementById('count-done').innerText = done;
@@ -1348,42 +1233,31 @@
             document.getElementById('global-progress-bar').style.width = percent + '%';
             document.getElementById('badge-s1').innerText = `${done}/${total}`;
 
-            // Inventory badge dynamic count
-            const invRows = document.querySelectorAll('#tab-inventory tbody tr');
-            const invOk = document.querySelectorAll('#tab-inventory tbody tr .status-stock, #tab-inventory tbody tr .status-ok').length;
+            updateSectionProgress(['a1', 'a2', 'a3', 'a4'], 'prog-dec');
+            updateSectionProgress(['a5', 'a6', 'a7', 'a8', 'a9', 'a10'], 'prog-jan');
+
+            const invRows = document.querySelectorAll('#inventory-tbody tr').length;
+            const invOk = document.querySelectorAll('#inventory-tbody .status-stock, #inventory-tbody .status-ok').length;
             const badgeInv = document.getElementById('badge-inv');
-            if (badgeInv && invRows.length > 0) badgeInv.innerText = `${invOk}/${invRows.length}`;
+            if (badgeInv) badgeInv.innerText = `${invOk}/${invRows}`;
 
-            // Sprint V2.1 specific
-            const v21Ids = ['t21', 't22', 't23', 't24', 't25', 't26', 't27', 't28'];
-            const v21Done = v21Ids.filter(id => taskState[id]).length;
-            const progV21 = document.getElementById('prog-v21');
-            if (progV21) progV21.innerText = `${v21Done}/${v21Ids.length}`;
-
-            // Lundi specific
-            const lundiIds = ['t1', 't2', 't3', 't4', 't5', 't6', 't19', 't20'];
-            const lundiDone = lundiIds.filter(id => taskState[id]).length;
-            const progLundi = document.getElementById('prog-lundi');
-            if (progLundi) progLundi.innerText = `${lundiDone}/${lundiIds.length}`;
-
-            // Update Next Task
-            const firstUndone = Array.from(cards).find(card => !taskState[card.getAttribute('data-id')]);
+            const firstUndone = Array.from(cards).find(c => !taskState[c.getAttribute('data-id')]);
             const nextEl = document.getElementById('next-task-name');
-            if (firstUndone) {
-                const title = firstUndone.querySelector('.task-title').innerText;
-                nextEl.innerText = title.length > 35 ? title.substring(0, 35) + '...' : title;
-            } else {
-                nextEl.innerText = "Toutes les tâches de la semaine sont terminées ! 🎉";
+            if (nextEl) {
+                if (firstUndone) {
+                    const title = firstUndone.querySelector('.task-title').innerText;
+                    nextEl.innerText = title.length > 42 ? title.substring(0, 42) + '…' : title;
+                } else {
+                    nextEl.innerText = 'Toutes les tâches sont terminées !';
+                }
             }
         }
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            
             const target = document.getElementById(tabId);
             if (target) target.classList.add('active');
-
             const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
             if (btn) btn.classList.add('active');
         }
@@ -1392,47 +1266,46 @@
             const t = document.getElementById('toast');
             t.innerText = msg;
             t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 2500);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
         }
 
         function exportProgress() {
             const cards = document.querySelectorAll('.task-card[data-id]');
-            let text = "### État d'avancement Smilewatch V2\n\n";
+            let text = '### Smilewatch V2 — Actions Actives (25 Déc – 22 Jan)\n\n';
             cards.forEach(card => {
                 const id = card.getAttribute('data-id');
                 const title = card.querySelector('.task-title').innerText;
-                const status = taskState[id] ? "[x]" : "[ ]";
-                text += `${status} ${title}\n`;
+                text += `${taskState[id] ? '[x]' : '[ ]'} ${title}\n`;
             });
-            navigator.clipboard.writeText(text).then(() => {
-                showToast("Progression copiée pour Antigravity !");
-            });
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('Statut copié dans le presse-papier !'));
+            } else {
+                showToast('Copie automatique non disponible');
+            }
         }
 
         function resetTasks() {
-            if (confirm("Voulez-vous vraiment réinitialiser toutes les cases à cocher ?")) {
-                taskState = {};
+            if (confirm('Réinitialiser les cases à cocher du sprint final ?')) {
+                taskState = Object.assign({}, DEFAULT_STATE);
                 saveState();
                 applyState();
-                showToast("Tableau réinitialisé");
+                showToast('Cases réinitialisées');
             }
         }
 
-        // Countdown logic to Wednesday Dec 16th 2026 (School Cut-off)
         function updateCountdown() {
-            const targetDate = new Date("2026-12-16T18:00:00").getTime();
-            const now = new Date().getTime();
-            const diff = targetDate - now;
-
+            const targetDate = new Date('2027-01-22T18:00:00').getTime();
+            const diff = targetDate - Date.now();
+            const el = document.getElementById('countdown-days');
+            if (!el) return;
             if (diff > 0) {
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                document.getElementById('countdown-days').innerText = days + ' j';
+                el.innerText = Math.ceil(diff / (1000 * 60 * 60 * 24)) + ' j';
             } else {
-                document.getElementById('countdown-days').innerText = 'Jalon Atteint';
+                el.innerText = 'Terminé';
             }
         }
 
-        // Init on load
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             updateCountdown();
