@@ -29,6 +29,7 @@ La **SmileWatch** est une montre hybride conçue pour répondre à un cahier des
 - [3D/](3D/README.md) — Boîtier Acier 316L SLM/CNC, posage d'assemblage O4 & mécanique.
 - [Fabrication_assemblage/](Fabrication_assemblage/README.md) — BOM, plans de montage, étanchéité & procédures.
 - [Datasheet/](Datasheet/README.md) — Fiches techniques des composants critiques.
+- [Media/](Media/README.md) — Rendus CAO et photos atelier (`01_Miyota_2035`, `02_PCB_Carte_V2`, `03_Tests_Banc`).
 
 ---
 
@@ -113,7 +114,10 @@ Projet_Smilewatch/
 │   │   ├── Carte_Capteur_V2/    # Sous-carte capteurs (TMP117, MAX30101, boost TPS61023, TCA9517D) & production/
 │   │   └── production/          # Fichiers de fabrication PCB (Gerbers, Drill, CPL, BOM JLCPCB)
 │   └── Composant/               # Empreintes et symboles personnalisés
-├── Media/                       # Rendu 3D, photos, vues éclatées et transparentes
+├── Media/                       # Rendus CAO et photos atelier (voir Media/README.md)
+│   ├── 01_Miyota_2035/          # Modification du mouvement quartz 2 fils
+│   ├── 02_PCB_Carte_V2/         # Photos Carte_V2 nue et assemblée (soudures, loupe)
+│   └── 03_Tests_Banc/           # Tests OLED et alimentation 3,8 V au banc
 ├── README.md                    # Présentation et documentation centrale du projet
 └── REFLEXIONS.md                # Carnet d\'idées, backlog et points d\'attention techniques
 ```
