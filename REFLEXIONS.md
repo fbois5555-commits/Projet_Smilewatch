@@ -522,11 +522,12 @@ La carte fille capteurs (`Kicad/Carte_V2/Carte_Capteur_V2/Carte_Capteur_V1.kicad
 
 ---
 
-## 📅 Point d'Étape & Prochaines Actions — 23 Décembre 2026 (Reprise 08 Jan, Fin 22 Jan)
+## 📅 Point d'Étape & Prochaines Actions — 25 Décembre 2026 (Reprise 08 Jan, Fin 22 Jan)
 
 - [x] **Commande `Carte_Capteur_V1` perso (`23 Déc 2026`)** : Recommandée et payée en perso (**`269,01 €`**, 4L `0.8 mm` Noir `ENIG 1U"`, via `0.2 mm`, `Depanel = Yes`, `DDP`, livraison Cergy attendue **05–08 Jan 2027**).
-- [ ] **Réception Carrures SLM (`28 Déc soir`) & Commande `Base` SLA (`29–30 Déc`)** :
-  - Récupérer le lot `SLM 316L V2.2` (`#W2026120803370644`) le **28 déc soir**, mesurer au pied à coulisse, ajuster `Base.SLDPRT` (clips + gorge `Ø 37,5 mm` pour `O-ring 38×1`) et **commander la `Base` en résine SLA avant le 31 déc** (livraison ~`07–10 Jan`).
+- [x] **Livraison Carrures SLM 316L V2.2 (`24 Déc 2026`)** : Lot `#W2026120803370644` (`YT2634500717553282` / GOFO `GFFR26348196777174`) **livré en boîte aux lettres le 24 déc à 07h34** à Chevaigné.
+- [ ] **Test Carrures SLM (`29 Déc`) & Commande `Base` SLA (`29–30 Déc`)** :
+  - Récupérer/contrôler le lot `SLM 316L V2.2` le **29 déc**, mesurer au pied à coulisse, ajuster `Base.SLDPRT` (clips + gorge `Ø 37,5 mm` pour `O-ring 38×1`) et **commander la `Base` en résine SLA avant le 31 déc** (livraison ~`07–10 Jan`).
   - À la rentrée (**08 Jan**) : déposer les carrures chez l'usineur (alésage tour + taraudage poussoirs + pion thermique Inox 316L `Ø 4,00 × 0,80 mm`).
 - **Dépenses connues à date (`23 Déc 2026` — ~`1 217 €`)** : `Carte_V2` PCBA (~`450 €`), `Carte_Capteur_V1` PCBA (`269,01 €`), Cousins UK (`£287.83` ≈ `342 €`), Carrures SLM (`2 × 40 € = 80 €`), Batteries `LIR3048` (`60 €`), 123Roulement O-ring (`10,24 €`), Écrans OLED (~`6 €`). Reste à prévoir : `Base` SLA + bracelet cuir *Quick Release* + chargeur Qi.
 
