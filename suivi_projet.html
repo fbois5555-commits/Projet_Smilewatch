@@ -765,8 +765,8 @@
                 <span class="val" id="countdown-days">-- j</span>
             </div>
             <div class="stat-chip">
-                <span class="label">Sprint Final</span>
-                <span class="val" id="s1-percent">0%</span>
+                <span class="label">Progression Globale</span>
+                <span class="val" id="s1-percent">71%</span>
             </div>
         </div>
     </header>
@@ -787,8 +787,8 @@
                 </div>
 
                 <div class="progress-counters">
-                    <span>Tâches restantes cochées : <strong id="count-done">0</strong> / <strong id="count-total">0</strong></span>
-                    <span>Avancement sprint final : <strong id="count-percent">0%</strong></span>
+                    <span>Terminées : <strong id="count-done">24</strong> / <strong id="count-total">34</strong> <span style="color:var(--text-muted); font-size:0.78rem;">(dont 24 archivées)</span></span>
+                    <span>Avancement global : <strong id="count-percent">71%</strong></span>
                     <span>Prochaine action : <strong id="next-task-name" style="color:var(--accent-cyan)">Mesurer les carrures SLM</strong></span>
                 </div>
             </div>
@@ -1170,6 +1170,8 @@
 
     <script>
         const STORAGE_KEY = 'smilewatch_v2_tasks_state_v6';
+        // Tâches historiques déjà validées (Oct – 25 Déc 2026) comptabilisées dans le % global
+        const ARCHIVED_DONE = 24;
 
         const DEFAULT_STATE = {
             a1: false, a2: false, a3: false, a4: false,
@@ -1222,16 +1224,19 @@
 
         function updateStats() {
             const cards = document.querySelectorAll('.task-card[data-id]');
-            const total = cards.length;
-            const done = Array.from(cards).filter(c => taskState[c.getAttribute('data-id')]).length;
-            const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+            const activeTotal = cards.length;
+            const activeDone = Array.from(cards).filter(c => taskState[c.getAttribute('data-id')]).length;
 
-            document.getElementById('count-done').innerText = done;
-            document.getElementById('count-total').innerText = total;
+            const globalDone = ARCHIVED_DONE + activeDone;
+            const globalTotal = ARCHIVED_DONE + activeTotal;
+            const percent = globalTotal > 0 ? Math.round((globalDone / globalTotal) * 100) : 0;
+
+            document.getElementById('count-done').innerText = globalDone;
+            document.getElementById('count-total').innerText = globalTotal;
             document.getElementById('count-percent').innerText = percent + '%';
             document.getElementById('s1-percent').innerText = percent + '%';
             document.getElementById('global-progress-bar').style.width = percent + '%';
-            document.getElementById('badge-s1').innerText = `${done}/${total}`;
+            document.getElementById('badge-s1').innerText = `${activeDone}/${activeTotal}`;
 
             updateSectionProgress(['a1', 'a2', 'a3', 'a4'], 'prog-dec');
             updateSectionProgress(['a5', 'a6', 'a7', 'a8', 'a9', 'a10'], 'prog-jan');
