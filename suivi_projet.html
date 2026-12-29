@@ -246,6 +246,39 @@
             color: var(--text-secondary);
         }
 
+        /* Weather Strip */
+        .weather-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .weather-card {
+            background: var(--bg-surface, rgba(15, 23, 42, 0.75));
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+        }
+
+        .weather-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .weather-desc {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
         /* Tabs */
         .nav-tabs {
             display: flex;
@@ -752,7 +785,7 @@
         <div class="brand">
             <div class="brand-badge">⏱️</div>
             <div class="brand-title">
-                <h1>Smilewatch V2 <span class="tag">MàJ 28 Déc</span></h1>
+                <h1>Smilewatch V2 <span class="tag">MàJ 29 Déc</span></h1>
                 <p>Montre connectée hybride — STM32WB55 • Miyota 2035 • OLED 0.5" • SLM 316L</p>
             </div>
         </div>
@@ -775,11 +808,11 @@
         <!-- Global Progress Card -->
         <section class="progress-card">
             <div class="progress-details">
-                <h2>Capteur 94% (Final Inspection ✅) • Carrures SLM Livrées ✅ • Commandes Express Demain (29 Déc)</h2>
+                <h2>Capteur 94% ✅ • Base SLA &amp; Cadran Commandés (29 Déc) ✅ • Cap sur Amazon &amp; Rentrée</h2>
                 <ul class="summary-list">
-                    <li>✅ <strong>Fait :</strong> <code>Carte_V2</code> soudée &amp; BLE OTA validé • <code>Samtec J2</code>, <code>Harwin S1921-46R</code>, <code>O-ring 38×1</code> &amp; pad <code>WE-TGF 2,0 mm</code> reçus • carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong> (test avec ancienne Base transparente → clips cassants, décision : <strong>sans clip + collage B-7000</strong>).</li>
-                    <li>🚚 <strong>Production finie (94 %) :</strong> <code>Carte_Capteur_V1</code> (<code>#W2026122404242168</code>) — <code>ENIG</code> &amp; <em>Final inspection</em> validée le <strong>27 Déc (12h08)</strong>, livraison Cergy estimée <strong>05–08 Jan 2027</strong>.</li>
-                    <li>🎯 <strong>À venir (29 Déc) :</strong> commandes <strong>Express</strong> (<code>Base</code> SLA multi-jeux sans clip + <code>Cadran</code> V1 perso + <code>B-7000</code>, bracelet, Qi, Kapton) → usinage &amp; assemblage <strong>08–22 Jan</strong> (~30 h estimées).</li>
+                    <li>✅ <strong>Fait :</strong> <code>Carte_V2</code> OK • carrures <code>SLM 316L V2.2</code> livrées • <code>Base</code> SLA commandée (<code>#W2026122920529026</code>, 12 pcs, <code>$56.65</code>) • <strong><code>Cadran</code> V1 commandé (<code>#W2026122921380980</code>, 5 pcs <code>0,4 mm</code> Noir, EuroPacket, livré à Ares ENSEA)</strong> • colle <code>B-7000</code> fournie par un ami.</li>
+                    <li>🚚 <strong>En transit / prod :</strong> <code>Carte_Capteur_V1</code> (<code>#W2026122404242168</code>, 94 %, Cergy <strong>05–08 Jan</strong>) • <code>Base</code> SLA Express (<strong>06–09 Jan</strong>) • <code>Cadran</code> V1 EuroPacket (<strong>10–14 Jan</strong>, + vérif commande école du 30 Nov).</li>
+                    <li>🎯 <strong>Reste aujourd'hui :</strong> Amazon (bracelet cuir <em>Quick Release</em> + chargeur Qi) ; Kapton/cale mousse à la rentrée → objectif fin avant le <strong>16–19 Jan</strong> (WE Angers 9–10, Rennes 15/19→21, Hackaton 22).</li>
                 </ul>
 
                 <div class="progress-bar-wrap">
@@ -796,7 +829,31 @@
             <div class="countdown-box">
                 <span class="sub">🎯 Prochain Jalon</span>
                 <div class="timer">29 Déc</div>
-                <span class="target">Commandes Express (Base + Cadran)</span>
+                <span class="target">Amazon (Bracelet + Qi)</span>
+            </div>
+        </section>
+
+        <!-- Météo du Projet (29 Déc) -->
+        <section class="weather-strip" aria-label="Météo du projet">
+            <div class="weather-card">
+                <div class="weather-top"><span>⚡ Électronique</span><span>☀️ Beau fixe</span></div>
+                <div class="weather-desc"><code>Carte_V2</code> soudée &amp; BLE OTA OK. <code>Carte_Capteur_V1</code> à 94 % (Cergy 05–08 Jan).</div>
+            </div>
+            <div class="weather-card">
+                <div class="weather-top"><span>📦 Logistique / Appro</span><span>☀️ Sécurisée</span></div>
+                <div class="weather-desc"><code>Base</code> SLA Express (06–09 Jan) &amp; <code>Cadran</code> EuroPacket (10–14 Jan) commandés. Reste Amazon.</div>
+            </div>
+            <div class="weather-card">
+                <div class="weather-top"><span>⚙️ Mécanique</span><span>⛅ Sous contrôle</span></div>
+                <div class="weather-desc">Sans-clip + 4 jeux + <code>B-7000</code> OK. Point critique : usinage école <strong>08 Jan</strong> (alésage, poussoirs, pion).</div>
+            </div>
+            <div class="weather-card">
+                <div class="weather-top"><span>💻 Firmware &amp; Tests</span><span>⛅ En attente HW</span></div>
+                <div class="weather-desc">Reste intégration <code>MAX30101</code>/<code>TMP117</code>, test étanchéité Witschi &amp; veille <code>STOP2</code>.</div>
+            </div>
+            <div class="weather-card">
+                <div class="weather-top"><span>🗓️ Planning (~30 h)</span><span>⛅ Objectif 16 Jan</span></div>
+                <div class="weather-desc">WE Angers 9–10 Jan • Sprint assemblage 12–16 Jan • Rennes 15/19→21 • Hackaton 22 Jan.</div>
             </div>
         </section>
 
@@ -854,9 +911,9 @@
                 <div class="task-card" data-id="a4" onclick="toggleTask('a4')">
                     <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Finaliser les petits achats restants (29 Déc)</div>
-                        <div class="task-desc">Colle <strong>B-7000 / T-7000</strong> (scellement Base + verrouillage rotation Cadran), bracelet cuir marron <em>Quick Release</em> (vérifier entre-cornes <code>20/22 mm</code> et Ø trou <code>1,0 mm</code>), chargeur sans fil Qi (TX), ruban Kapton et cale mousse batterie (<code>TP8</code>).</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">29 Déc</span><span class="tag-pill tag-achat">Achats</span></div>
+                        <div class="task-title">Finaliser les achats Amazon (bracelet + chargeur Qi)</div>
+                        <div class="task-desc">Commander sur Amazon : bracelet cuir marron <em>Quick Release</em> (vérifier entre-cornes <code>20/22 mm</code> et Ø trou <code>1,0 mm</code>) + chargeur sans fil Qi (TX). <em>(Colle <code>B-7000</code> fournie par un ami ✅ ; Kapton &amp; cale mousse <code>TP8</code> à la rentrée.)</em></div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">29 Déc</span><span class="tag-pill tag-achat">Amazon</span></div>
                     </div>
                 </div>
             </div>
@@ -965,8 +1022,8 @@
 
             <div class="budget-strip">
                 <div class="budget-total">
-                    <div class="label">Dépenses connues (28 Déc)</div>
-                    <div class="amount">~1 217 € <span style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">(+ ~90–155 € prévus 29 Déc)</span></div>
+                    <div class="label">Dépenses connues (29 Déc)</div>
+                    <div class="amount">~1 317 € <span style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">(dont Base ~53 € + Cadran ~47 € • + ~25–50 € Amazon)</span></div>
                 </div>
                 <div class="budget-items">
                     <span>Carte_V2 PCBA : <strong>~450 €</strong></span>
@@ -1088,9 +1145,9 @@
                         </tr>
                         <tr>
                             <td><strong>Cadran Horloger V1 (×5)</strong></td>
-                            <td><code>Cadran.zip</code> (2L 0.4 mm Noir / HASL)</td>
+                            <td><code>#W2026122921380980</code> / <code>Y7-11371724A</code> (2L 0.4 mm Noir)</td>
                             <td>Habillage &amp; index sous aiguilles</td>
-                            <td><span class="status-badge status-todo">🛒 À commander Express perso (29 Déc — doute délai école)</span></td>
+                            <td><span class="status-badge status-ordered">🚚 Commandé 29 Déc (EuroPacket, Ares ENSEA) — est. 10–14 Jan</span></td>
                         </tr>
                         <tr>
                             <td><strong>Pont thermique Inox 316L</strong></td>
@@ -1099,16 +1156,16 @@
                             <td><span class="status-badge status-todo">🔧 À usiner à l'école (08 Jan)</span></td>
                         </tr>
                         <tr>
-                            <td><strong>Base inférieure (fond)</strong></td>
-                            <td><code>Base.SLDPRT</code> (résine SLA, sans clip, 3–4 jeux)</td>
-                            <td>Logement capteurs, batterie &amp; O-ring</td>
-                            <td><span class="status-badge status-todo">🛒 À ajuster &amp; commander Express (29 Déc)</span></td>
+                            <td><strong>Base inférieure (fond ×12)</strong></td>
+                            <td><code>#W2026122920529026</code> (<code>JLC Black Resin</code> : 39.80/40.00/40.15/40.30 ×3)</td>
+                            <td>Logement capteurs, batterie &amp; O-ring (sans clip)</td>
+                            <td><span class="status-badge status-ordered">🚚 Commandée Express 29 Déc ($56.65 TTC DDP) — est. 06–09 Jan</span></td>
                         </tr>
                         <tr>
                             <td><strong>Colle d'assemblage (B-7000)</strong></td>
-                            <td>B-7000 / T-7000 (souple, démontable)</td>
+                            <td>B-7000 (souple, démontable)</td>
                             <td>Scellement Base/Carrure &amp; blocage rotation Cadran</td>
-                            <td><span class="status-badge status-todo">🛒 À commander (29 Déc)</span></td>
+                            <td><span class="status-badge status-stock">✅ Fournie par un ami</span></td>
                         </tr>
                         <tr>
                             <td><strong>Bracelet cuir marron</strong></td>
@@ -1149,8 +1206,8 @@
                     <div class="roadmap-desc">Montre #1 assemblée sur <code>Carte_V2</code>, firmware avancé (<code>ADC1</code>, <code>HID</code>, <code>ANCS</code>, <code>Gadgetbridge</code>), <code>Carte_Capteur_V1</code> recommandée en perso (<code>269,01 €</code>, approuvée DFM), et carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong>.</div>
                 </div>
                 <div class="roadmap-item current">
-                    <div class="roadmap-title">📍 25 – 31 Déc (Étape en cours) — Commandes Express (Base + Cadran)</div>
-                    <div class="roadmap-desc">Mesures carrures le <strong>29 Déc</strong>, passage en <code>Base.SLDPRT</code> sans clip (3–4 jeux), et commande Express <code>Base</code> SLA + <code>Cadran</code> V1 + petits achats (<code>B-7000</code>, bracelet, Qi, Kapton) pour livraison ~05–08 Jan.</div>
+                    <div class="roadmap-title">📍 25 – 31 Déc (Étape en cours) — Base SLA &amp; Cadran Commandés ✅ • Reste Amazon</div>
+                    <div class="roadmap-desc"><code>Base</code> SLA (<code>#W2026122920529026</code>, Express ~06–09 Jan) et <code>Cadran</code> V1 (<code>#W2026122921380980</code>, EuroPacket Ares ENSEA ~10–14 Jan) commandés le <strong>29 Déc</strong> ; colle <code>B-7000</code> OK. Reste Amazon (bracelet + Qi).</div>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-title">🚚 05 – 08 Jan 2027 — Réceptions Critiques</div>
