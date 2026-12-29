@@ -4463,6 +4463,28 @@
 		(layer "F.Cu")
 		(uuid "dd000000-0000-4000-8000-000000000001")
 	)
+	(gr_rect
+		(start 99.25 99.4)
+		(end 99.45 99.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.Mask")
+		(uuid "dd000000-0000-4000-8000-000000000002")
+	)
+	(gr_rect
+		(start 99.25 99.4)
+		(end 99.45 99.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill yes)
+		(layer "B.Mask")
+		(uuid "dd000000-0000-4000-8000-000000000003")
+	)
 	(gr_line
 		(start 96.6 90.030434)
 		(end 102.1 90.030434)
