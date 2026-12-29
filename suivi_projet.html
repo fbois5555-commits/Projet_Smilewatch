@@ -752,7 +752,7 @@
         <div class="brand">
             <div class="brand-badge">⏱️</div>
             <div class="brand-title">
-                <h1>Smilewatch V2 <span class="tag">MàJ 25 Déc</span></h1>
+                <h1>Smilewatch V2 <span class="tag">MàJ 28 Déc</span></h1>
                 <p>Montre connectée hybride — STM32WB55 • Miyota 2035 • OLED 0.5" • SLM 316L</p>
             </div>
         </div>
@@ -775,11 +775,11 @@
         <!-- Global Progress Card -->
         <section class="progress-card">
             <div class="progress-details">
-                <h2>Capteur Approuvé DFM ✅ • Carrures SLM Livrées (24 Déc) ✅ • Cap sur la Base SLA</h2>
+                <h2>Capteur 94% (Final Inspection ✅) • Carrures SLM Livrées ✅ • Commandes Express Demain (29 Déc)</h2>
                 <ul class="summary-list">
-                    <li>✅ <strong>Fait :</strong> <code>Carte_V2</code> soudée &amp; BLE OTA validé (16–21 Déc) • <code>Samtec J2</code>, <code>Harwin S1921-46R</code>, <code>O-ring 38×1</code> &amp; pad <code>WE-TGF 2,0 mm</code> reçus • carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong> (<code>GFFR26348196777174</code>).</li>
-                    <li>🚚 <strong>En transit :</strong> <code>Carte_Capteur_V1</code> (<code>#W2026122404242168</code>, payée <code>269,01 €</code>, approuvée DFM) — livraison Cergy estimée <strong>05–08 Jan 2027</strong>.</li>
-                    <li>🎯 <strong>À venir :</strong> test &amp; mesures carrures le <strong>29 Déc</strong> → mise à jour &amp; commande <code>Base</code> SLA avant le <strong>31 Déc</strong> → assemblage final <strong>08–22 Jan</strong>.</li>
+                    <li>✅ <strong>Fait :</strong> <code>Carte_V2</code> soudée &amp; BLE OTA validé • <code>Samtec J2</code>, <code>Harwin S1921-46R</code>, <code>O-ring 38×1</code> &amp; pad <code>WE-TGF 2,0 mm</code> reçus • carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong> (test avec ancienne Base transparente → clips cassants, décision : <strong>sans clip + collage B-7000</strong>).</li>
+                    <li>🚚 <strong>Production finie (94 %) :</strong> <code>Carte_Capteur_V1</code> (<code>#W2026122404242168</code>) — <code>ENIG</code> &amp; <em>Final inspection</em> validée le <strong>27 Déc (12h08)</strong>, livraison Cergy estimée <strong>05–08 Jan 2027</strong>.</li>
+                    <li>🎯 <strong>À venir (29 Déc) :</strong> commandes <strong>Express</strong> (<code>Base</code> SLA multi-jeux sans clip + <code>Cadran</code> V1 perso + <code>B-7000</code>, bracelet, Qi, Kapton) → usinage &amp; assemblage <strong>08–22 Jan</strong> (~30 h estimées).</li>
                 </ul>
 
                 <div class="progress-bar-wrap">
@@ -795,8 +795,8 @@
 
             <div class="countdown-box">
                 <span class="sub">🎯 Prochain Jalon</span>
-                <div class="timer">29–31 Déc</div>
-                <span class="target">Test SLM &amp; Commande Base SLA</span>
+                <div class="timer">29 Déc</div>
+                <span class="target">Commandes Express (Base + Cadran)</span>
             </div>
         </section>
 
@@ -836,27 +836,27 @@
                 <div class="task-card" data-id="a2" onclick="toggleTask('a2')">
                     <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Mettre à jour Base.SLDPRT (gorge O-ring, clips, lamage thermique)</div>
-                        <div class="task-desc">Adapter aux cotes mesurées : gorge O-ring <code>Ø 37,50 × 1,30 mm</code> (pour joint <code>38×1</code>), clips, lamage pont thermique <code>Ø 4,10 × 0,70 mm</code> et vérification dégagement <code>F.Cu</code> sous OLED (<code>Q1/Q2/0603</code>).</div>
-                        <div class="task-tags"><span class="tag-pill tag-meca">SolidWorks</span><span class="tag-pill tag-urgent">Avant 31 Déc</span></div>
+                        <div class="task-title">Mettre à jour Base.SLDPRT (sans clip, 3–4 jeux, O-ring, lamage)</div>
+                        <div class="task-desc">Supprimer le clipsage cassant, exporter <strong>3–4 variantes de jeux radiaux</strong> (en gardant la rainure carrure comme ancrage colle), vérifier gorge O-ring <code>Ø 37,50 × 1,30 mm</code> (joint <code>38×1</code>), lamage pont thermique <code>Ø 4,10 × 0,70 mm</code> et dégagement <code>F.Cu</code> sous OLED.</div>
+                        <div class="task-tags"><span class="tag-pill tag-meca">SolidWorks</span><span class="tag-pill tag-urgent">29 Déc</span></div>
                     </div>
                 </div>
 
                 <div class="task-card" data-id="a3" onclick="toggleTask('a3')">
                     <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Commander la Base en résine SLA</div>
-                        <div class="task-desc">Lancer la commande avant le <strong>31 Décembre</strong> pour une livraison estimée vers le <strong>07–10 Janvier 2027</strong>.</div>
-                        <div class="task-tags"><span class="tag-pill tag-urgent">Deadline 31 Déc</span><span class="tag-pill tag-achat">Commande</span></div>
+                        <div class="task-title">Commander Base SLA (multi-jeux) + Cadran V1 en Express</div>
+                        <div class="task-desc">Lancer le <strong>29 Décembre en Express</strong> (JLC3DP <code>Base</code> SLA ×3–4 jeux + JLCPCB <code>Cadran.zip</code> 5× <code>2L 0,4 mm Noir / HASL</code> pour sécuriser le délai école) — livraison estimée <strong>05–08 Janvier 2027</strong>.</div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">29 Déc Express</span><span class="tag-pill tag-achat">Commande</span></div>
                     </div>
                 </div>
 
                 <div class="task-card" data-id="a4" onclick="toggleTask('a4')">
                     <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
-                        <div class="task-title">Finaliser les petits achats restants</div>
-                        <div class="task-desc">Bracelet cuir marron <em>Quick Release</em> (vérifier entre-cornes <code>20/22 mm</code> et Ø trou <code>1,0 mm</code>), chargeur sans fil Qi (TX), ruban Kapton et cale mousse batterie (<code>TP8</code>).</div>
-                        <div class="task-tags"><span class="tag-pill tag-achat">Achats</span></div>
+                        <div class="task-title">Finaliser les petits achats restants (29 Déc)</div>
+                        <div class="task-desc">Colle <strong>B-7000 / T-7000</strong> (scellement Base + verrouillage rotation Cadran), bracelet cuir marron <em>Quick Release</em> (vérifier entre-cornes <code>20/22 mm</code> et Ø trou <code>1,0 mm</code>), chargeur sans fil Qi (TX), ruban Kapton et cale mousse batterie (<code>TP8</code>).</div>
+                        <div class="task-tags"><span class="tag-pill tag-urgent">29 Déc</span><span class="tag-pill tag-achat">Achats</span></div>
                     </div>
                 </div>
             </div>
@@ -898,7 +898,7 @@
                     <div class="task-checkbox-wrap"><div class="custom-checkbox">✔</div></div>
                     <div class="task-info">
                         <div class="task-title">Assembler la montre complète</div>
-                        <div class="task-desc">Collage verre fond <code>Ø 12 mm</code> (colle UV), pont thermique + pad Würth <code>WE-TGF 2,0 mm</code>, pose cadran/aiguilles (posage <code>O4</code>), joint <code>38×1</code> graissé et fermeture <code>Base</code> SLA / carrure 316L.</div>
+                        <div class="task-desc">Collage verre fond <code>Ø 12 mm</code> (colle UV), pont thermique + pad Würth <code>WE-TGF 2,0 mm</code>, pose &amp; verrouillage rotation cadran (micro-points <code>B-7000</code>), aiguilles (posage <code>O4</code>), joint <code>38×1</code> graissé, choix de la meilleure <code>Base</code> SLA + scellement <code>B-7000</code>.</div>
                         <div class="task-tags"><span class="tag-pill tag-meca">Assemblage</span></div>
                     </div>
                 </div>
@@ -965,8 +965,8 @@
 
             <div class="budget-strip">
                 <div class="budget-total">
-                    <div class="label">Dépenses connues (25 Déc)</div>
-                    <div class="amount">~1 217 €</div>
+                    <div class="label">Dépenses connues (28 Déc)</div>
+                    <div class="amount">~1 217 € <span style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">(+ ~90–155 € prévus 29 Déc)</span></div>
                 </div>
                 <div class="budget-items">
                     <span>Carte_V2 PCBA : <strong>~450 €</strong></span>
@@ -1084,13 +1084,13 @@
                             <td><strong>Carte Capteurs V1 (×2)</strong></td>
                             <td><code>#W2026122404242168</code> (4L 0.8 mm Noir ENIG)</td>
                             <td>MAX30101 PPG &amp; TMP117 Temp</td>
-                            <td><span class="status-badge status-ordered">🚚 Approuvée DFM — Cergy est. 05–08 Jan</span></td>
+                            <td><span class="status-badge status-ordered">🚚 94 % — Final Inspection OK (27 Déc), Cergy est. 05–08 Jan</span></td>
                         </tr>
                         <tr>
                             <td><strong>Cadran Horloger V1 (×5)</strong></td>
-                            <td>2L 0.4 mm Noir / LeadFree HASL nu</td>
+                            <td><code>Cadran.zip</code> (2L 0.4 mm Noir / HASL)</td>
                             <td>Habillage &amp; index sous aiguilles</td>
-                            <td><span class="status-badge status-ordered">🚚 Commandé par l'école (30 Nov)</span></td>
+                            <td><span class="status-badge status-todo">🛒 À commander Express perso (29 Déc — doute délai école)</span></td>
                         </tr>
                         <tr>
                             <td><strong>Pont thermique Inox 316L</strong></td>
@@ -1100,9 +1100,15 @@
                         </tr>
                         <tr>
                             <td><strong>Base inférieure (fond)</strong></td>
-                            <td><code>Base.SLDPRT</code> (résine SLA)</td>
+                            <td><code>Base.SLDPRT</code> (résine SLA, sans clip, 3–4 jeux)</td>
                             <td>Logement capteurs, batterie &amp; O-ring</td>
-                            <td><span class="status-badge status-todo">🛒 À ajuster &amp; commander (29–31 Déc)</span></td>
+                            <td><span class="status-badge status-todo">🛒 À ajuster &amp; commander Express (29 Déc)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Colle d'assemblage (B-7000)</strong></td>
+                            <td>B-7000 / T-7000 (souple, démontable)</td>
+                            <td>Scellement Base/Carrure &amp; blocage rotation Cadran</td>
+                            <td><span class="status-badge status-todo">🛒 À commander (29 Déc)</span></td>
                         </tr>
                         <tr>
                             <td><strong>Bracelet cuir marron</strong></td>
@@ -1143,12 +1149,12 @@
                     <div class="roadmap-desc">Montre #1 assemblée sur <code>Carte_V2</code>, firmware avancé (<code>ADC1</code>, <code>HID</code>, <code>ANCS</code>, <code>Gadgetbridge</code>), <code>Carte_Capteur_V1</code> recommandée en perso (<code>269,01 €</code>, approuvée DFM), et carrures <code>SLM 316L V2.2</code> livrées le <strong>24 Déc</strong>.</div>
                 </div>
                 <div class="roadmap-item current">
-                    <div class="roadmap-title">📍 25 – 31 Déc (Étape en cours) — Test SLM &amp; Commande Base SLA</div>
-                    <div class="roadmap-desc">Mesures carrures le <strong>29 Déc</strong>, mise à jour de <code>Base.SLDPRT</code> et commande SLA avant le <strong>31 Déc</strong> (livraison ~07–10 Jan).</div>
+                    <div class="roadmap-title">📍 25 – 31 Déc (Étape en cours) — Commandes Express (Base + Cadran)</div>
+                    <div class="roadmap-desc">Mesures carrures le <strong>29 Déc</strong>, passage en <code>Base.SLDPRT</code> sans clip (3–4 jeux), et commande Express <code>Base</code> SLA + <code>Cadran</code> V1 + petits achats (<code>B-7000</code>, bracelet, Qi, Kapton) pour livraison ~05–08 Jan.</div>
                 </div>
                 <div class="roadmap-item">
-                    <div class="roadmap-title">🚚 05 – 10 Jan 2027 — Réceptions Critiques</div>
-                    <div class="roadmap-desc">Arrivée <code>Carte_Capteur_V1</code> à Cergy (est. 05–08 Jan) et réception <code>Base</code> SLA.</div>
+                    <div class="roadmap-title">🚚 05 – 08 Jan 2027 — Réceptions Critiques</div>
+                    <div class="roadmap-desc">Arrivée <code>Carte_Capteur_V1</code> (94 % le 27 Déc) à Cergy + réception <code>Base</code> SLA &amp; <code>Cadran</code> V1.</div>
                 </div>
                 <div class="roadmap-item final">
                     <div class="roadmap-title">🔥 08 – 22 Jan 2027 — Sprint Final &amp; Clôture</div>
